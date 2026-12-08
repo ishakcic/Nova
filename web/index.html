@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<title>NOVA Launcher — Android TV Arayüzü</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2300e5ff'/%3E%3Cpath d='M9 21V11l14 10V11' stroke='%23041018' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<!-- ===== Atmosfer katmanları ===== -->
+<div id="wallpaper">
+  <div class="mesh mesh-a"></div>
+  <div class="mesh mesh-b"></div>
+  <div class="mesh mesh-c"></div>
+  <div class="grain"></div>
+</div>
+<div id="vignette"></div>
+<div id="nightFilter"></div>
+<div id="dimmer"></div>
+<div id="halo"></div>
+
+<!-- ===== Sahne ===== -->
+<main id="stage">
+  <header id="statusbar">
+    <div class="sb-group">
+      <button class="pill live" id="btnLiveTv" data-focusable data-action="live-tv" title="Canlı TV">
+        <span class="dot"></span><span>CANLI TV</span>
+      </button>
+      <button class="pill" id="btnHdmi" data-focusable data-action="hdmi" title="HDMI Kaynağı">
+        <span class="hdmi-name">HDMI 1</span>
+      </button>
+      <button class="pill icon" id="btnMic" data-focusable data-action="voice" title="Sesli Arama">
+        <span class="mic-icon"></span>
+      </button>
+    </div>
+
+    <div class="clock">
+      <div class="time" id="clockTime">00:00</div>
+      <div class="date" id="clockDate">—</div>
+    </div>
+
+    <div class="sb-group right">
+      <button class="pill" id="btnWeather" data-focusable data-action="weather" title="Hava Durumu">
+        <span class="weather-icon"></span><span id="weatherChip">12°</span>
+      </button>
+      <button class="pill" id="btnNet" data-focusable data-action="network" title="Ağ">
+        <span class="net-icon"></span><span id="netLabel">Bağlı</span>
+      </button>
+      <button class="pill" id="btnNotif" data-focusable data-action="notifications" title="Bildirimler">
+        <span class="bell-icon"></span><span id="notifCount" class="badge hidden">0</span>
+      </button>
+      <button class="pill icon" id="btnAllApps" data-focusable data-action="open-apps" title="Tüm uygulamalar"></button>
+      <button class="pill icon" id="btnProfile" data-focusable data-action="profiles" title="Profiller"></button>
+      <button class="pill icon" id="btnSettings" data-focusable data-action="settings" title="Ayarlar"></button>
+      <button class="pill icon" id="btnPower" data-focusable data-action="power" title="Güç"></button>
+    </div>
+  </header>
+
+  <section id="home">
+    <div id="rows"></div>
+  </section>
+
+  <div id="infobar">
+    <span class="k" id="infoTitle">Ana ekran</span>
+    <span class="kbd">OK</span><span>seç</span>
+    <span class="kbd">◀ ▶</span><span>gezin</span>
+    <span class="kbd">MENÜ</span><span>seçenekler</span>
+    <span class="kbd">GERİ</span><span>çıkış</span>
+    <span id="infoExtra" class="muted"></span>
+  </div>
+</main>
+
+<!-- ===== Canlı TV / EPG ===== -->
+<div class="layer" id="liveTv" data-layer="liveTv">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel" style="display:flex;flex-direction:column;max-height:88dvh">
+      <div class="panel-head">
+        <h2>Canlı TV</h2>
+        <span class="sub">Yayın rehberi ve kanallar</span>
+        <div style="flex:1"></div>
+        <button class="chip" id="liveEpgToggle">EPG</button>
+        <button class="btn icon sq" data-close aria-label="Kapat"></button>
+      </div>
+      <div class="live-layout">
+        <div class="live-stage">
+          <canvas id="liveCanvas" width="960" height="540"></canvas>
+          <span class="pill live live-badge"><span class="dot"></span> YAYINDA</span>
+          <div class="live-overlay">
+            <div class="ch" id="liveChannel">Kanal</div>
+            <div class="pr" id="liveProgram">Program</div>
+            <div class="pr" id="liveNow" style="margin-top:2px"></div>
+          </div>
+        </div>
+        <div class="epg-side">
+          <div class="epg-head">
+            <div class="now">Şu an <b id="liveNowTime">--:--</b> · <span id="liveChCount">0 kanal</span></div>
+          </div>
+          <div class="epg-list" id="epgList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Uygulama çekmecesi ===== -->
+<div class="layer" id="appDrawer" data-layer="appDrawer">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Tüm uygulamalar</h2>
+        <span class="sub" id="appCount">0 uygulama</span>
+        <div style="flex:1"></div>
+        <div class="search-wrap" style="max-width:320px;flex:1">
+          <span class="search-ico"></span>
+          <input class="search-input" id="drawerSearch" placeholder="Uygulama ara…" />
+        </div>
+        <button class="btn icon sq" data-close aria-label="Kapat"></button>
+      </div>
+      <div style="position:relative;display:flex;min-height:0;flex:1">
+        <div class="apps-grid" id="appsGrid"></div>
+        <div class="alpha-rail" id="alphaRail"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Global arama ===== -->
+<div class="layer" id="searchModal" data-layer="searchModal">
+  <div class="scrim" data-close></div>
+  <div class="modal-center" style="align-items:flex-start;padding-top:8vh">
+    <div class="panel" style="width:min(760px,94vw)">
+      <div class="panel-head" style="gap:14px">
+        <div class="search-wrap" style="flex:1">
+          <span class="search-ico"></span>
+          <input class="search-input" id="globalSearchInput" placeholder="Uygulama, kanal, ayar ara…" autocomplete="off" />
+        </div>
+        <button class="btn icon sq" data-close aria-label="Kapat"></button>
+      </div>
+      <div class="panel-body" style="padding:10px 12px 16px;max-height:56vh;overflow:auto" id="searchResults"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Sesli arama ===== -->
+<div class="layer" id="voiceModal" data-layer="voiceModal">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel" style="width:min(560px,94vw)">
+      <div class="voice-ring">
+        <div class="mic-orb"><span class="mic-icon big"></span></div>
+        <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="voice-text" id="voiceText">Dinliyorum…</div>
+        <div class="voice-hint">Konuşun, örneğin "spor haberleri aç"</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Hızlı ayarlar ===== -->
+<div class="layer drawer" id="quickSettings" data-layer="quickSettings">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Hızlı ayarlar</h2>
+      <div style="flex:1"></div>
+      <button class="chip" data-action="open-settings">Tüm ayarlar</button>
+      <button class="btn icon sq" data-close aria-label="Kapat"></button>
+    </div>
+    <div class="qs-grid" id="qsGrid"></div>
+    <div class="slider-block">
+      <div class="lab"><span>Sessiz/ses</span><span id="volVal">%40</span></div>
+      <div class="row2"><span class="vol-ico"></span><input class="range" id="volSlider" type="range" min="0" max="100" value="40" /></div>
+    </div>
+    <div class="slider-block" style="padding-top:0">
+      <div class="lab"><span>Parlaklık</span><span id="briVal">%80</span></div>
+      <div class="row2"><span class="sun-ico"></span><input class="range" id="briSlider" type="range" min="10" max="100" value="80" /></div>
+    </div>
+    <div class="panel-head" style="border-top:1px solid var(--stroke);border-bottom:0">
+      <span class="sub" style="text-transform:uppercase;letter-spacing:.09em;font-weight:650;font-size:11px">Bildirimler</span>
+      <div style="flex:1"></div>
+      <button class="chip" data-action="clear-notif">Temizle</button>
+    </div>
+    <div class="panel-body" style="padding-top:8px;max-height:26vh;overflow:auto" id="qsNotifs"></div>
+  </div>
+</div>
+
+<!-- ===== Bildirimler ===== -->
+<div class="layer drawer" id="notifDrawer" data-layer="notifDrawer">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Bildirimler</h2>
+      <span class="sub" id="notifSub">0 bildirim</span>
+      <div style="flex:1"></div>
+      <button class="chip" data-action="clear-notif">Tümünü temizle</button>
+      <button class="btn icon sq" data-close aria-label="Kapat"></button>
+    </div>
+    <div class="panel-body" style="display:flex;flex-direction:column;gap:9px;overflow:auto" id="notifList"></div>
+  </div>
+</div>
+
+<!-- ===== Ayarlar ===== -->
+<div class="layer" id="settingsPanel" data-layer="settingsPanel">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Ayarlar</h2>
+        <span class="sub" id="settingsCrumb">Görüntü ve ses</span>
+        <div style="flex:1"></div>
+        <button class="btn icon sq" data-close aria-label="Kapat"></button>
+      </div>
+      <div class="settings-layout">
+        <nav class="settings-nav" id="settingsNav"></nav>
+        <div class="settings-content" id="settingsContent"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Güç menüsü ===== -->
+<div class="layer" id="powerModal" data-layer="powerModal">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel" style="width:min(520px,94vw)">
+      <div class="panel-head"><h2>Güç</h2></div>
+      <div class="panel-body" style="display:flex;flex-direction:column;gap:9px" id="powerList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Kumanda bul ===== -->
+<div class="layer" id="remoteModal" data-layer="remoteModal">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel" style="width:min(460px,94vw)">
+      <div class="panel-head"><h2>Kumandayı bul</h2><span class="sub">ses çal</span></div>
+      <div class="panel-body" style="text-align:center">
+        <div class="remote-visual"><div class="dpad"></div></div>
+        <div class="batt" id="remoteBatt"><i style="width:78%"></i></div>
+        <div style="font-size:12px;color:var(--text-3);margin-top:9px" id="remoteBattLabel">Pil %78 · Şarj: Beklemede</div>
+        <div style="display:flex;gap:9px;justify-content:center;margin-top:16px">
+          <button class="btn" data-action="ring-remote">Ses çal</button>
+          <button class="btn" data-action="test-low-batt">Pil testi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== QR Drop ===== -->
+<div class="layer" id="qrModal" data-layer="qrModal">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel" style="width:min(480px,94vw)">
+      <div class="panel-head"><h2>QR Drop</h2><span class="sub">Telefondan TV'ye gönder</span></div>
+      <div class="panel-body">
+        <div class="qr-box"><canvas class="qr-canvas" id="qrCanvas" width="200" height="200"></canvas></div>
+        <div style="text-align:center;margin-top:14px"><div class="qr-code" id="qrCode">NOVA-4K2X9</div></div>
+        <div style="display:flex;gap:9px;justify-content:center;margin-top:18px">
+          <button class="btn primary" data-action="simulate-qr">Gönderimi simüle et</button>
+          <button class="btn" data-action="refresh-qr">Yeni kod</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Profil seçici ===== -->
+<div class="layer" id="profileModal" data-layer="profileModal">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel" style="width:min(560px,94vw)">
+      <div class="panel-head"><h2>Profiller</h2><span class="sub">Kimin hesabı?</span></div>
+      <div class="panel-body" style="display:flex;flex-direction:column;gap:9px" id="profileList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Radyal menü (uzun bas) ===== -->
+<div class="layer" id="radialModal" data-layer="radialModal">
+  <div class="scrim" data-close></div>
+  <div class="radial-wrap">
+    <div class="radial" id="radial"></div>
+  </div>
+</div>
+
+<!-- ===== Yükleme / APK kurulum ===== -->
+<div class="layer" id="installModal" data-layer="installModal">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel" style="width:min(480px,94vw)">
+      <div class="panel-head"><h2>Uygulama kurulumu</h2><span class="sub" id="installSub">APK</span></div>
+      <div class="panel-body" id="installBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Yüzen oynatıcı (PiP) ===== -->
+<div id="pip">
+  <canvas id="pipCanvas" width="640" height="360"></canvas>
+  <div class="pip-bar">
+    <span class="grow" id="pipTitle">Canlı yayın</span>
+    <button data-action="pip-toggle" aria-label="Oynat"></button>
+    <button data-action="pip-close" aria-label="Kapat"></button>
+  </div>
+</div>
+
+<!-- ===== Heads-up bildirim ===== -->
+<div id="headsUpHost"></div>
+
+<!-- ===== Toast ===== -->
+<div id="toastWrap"></div>
+
+<!-- ===== Ses modu ===== -->
+<div id="audioOnly">
+  <div class="audio-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div style="font-size:15px;color:var(--text-2)">Ses modu · Ekran kapalı</div>
+</div>
+
+<!-- ===== Ekran koruyucu ===== -->
+<div id="screensaver">
+  <div>
+    <div class="ss-clock" id="ssClock">00:00</div>
+    <div class="ss-sub" id="ssSub">—</div>
+  </div>
+</div>
+
+<!-- ===== Performans HUD ===== -->
+<div id="hud"></div>
+
+<!-- ===== Düzenleme modu şeridi ===== -->
+<div class="edit-banner">
+  <span>Düzenleme modu</span>
+  <button class="chip" data-action="edit-add-row">Satır ekle</button>
+  <button class="chip" data-action="edit-add-app">Uygulama ekle</button>
+  <button class="chip primary" data-action="edit-done">Bitti</button>
+</div>
+
+<script src="js/core.js"></script>
+<script src="js/features.js"></script>
+</body>
+</html>

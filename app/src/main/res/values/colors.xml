@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nova_bg">#FF04060C</color>
+    <color name="nova_accent">#FF00E5FF</color>
+    <color name="nova_icon_bg">#FF061019</color>
+</resources>

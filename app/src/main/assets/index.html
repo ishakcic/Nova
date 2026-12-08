@@ -1,0 +1,3211 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="dark">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="color-scheme" content="dark light" />
+<title>NOVA Launcher — Android TV Arayüzü</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2300e5ff'/%3E%3Cpath d='M9 21V11l14 10V11' stroke='%23041018' stroke-width='2.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
+<style>
+/* ==========================================================================
+   NOVA LAUNCHER — Android TV / System UI
+   Tasarım sistemi: tema motoru, cam yüzeyler, odak halkası, animasyonlar
+   ========================================================================== */
+
+/* ---------- 1. Reset & Tokens ---------- */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+
+:root {
+  /* Tema motoru — JS bunları günceller */
+  --accent-h: 190;
+  --accent-s: 92%;
+  --accent-l: 62%;
+  --accent: hsl(var(--accent-h) var(--accent-s) var(--accent-l));
+  --accent-2: hsl(calc(var(--accent-h) + 48) var(--accent-s) calc(var(--accent-l) + 4%));
+  --accent-soft: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.16);
+  --accent-glow: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.45);
+
+  --bg-0: #04060c;
+  --bg-1: #080b14;
+  --bg-2: #0c1120;
+
+  --text: #f4f7ff;
+  --text-2: rgba(233, 240, 255, 0.72);
+  --text-3: rgba(214, 226, 255, 0.46);
+
+  --surface: rgba(16, 21, 36, 0.58);
+  --surface-2: rgba(22, 29, 47, 0.78);
+  --surface-3: rgba(255, 255, 255, 0.07);
+  --stroke: rgba(255, 255, 255, 0.1);
+  --stroke-2: rgba(255, 255, 255, 0.18);
+
+  --radius-xs: 10px;
+  --radius-sm: 14px;
+  --radius: 20px;
+  --radius-lg: 28px;
+  --radius-xl: 36px;
+
+  --blur: 30px;
+  --focus-ring: #ffffff;
+
+  --u: clamp(1px, 0.115vw, 2.4px);   /* temel ölçek birimi (4K'da otomatik büyür) */
+  --shadow-1: 0 18px 40px -18px rgba(0, 0, 0, 0.85);
+  --shadow-2: 0 40px 90px -30px rgba(0, 0, 0, 0.9);
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html[data-theme="light"] {
+  --bg-0: #eef1f8;
+  --bg-1: #e6ebf6;
+  --bg-2: #dfe6f4;
+  --text: #0b1020;
+  --text-2: rgba(15, 23, 42, 0.72);
+  --text-3: rgba(15, 23, 42, 0.46);
+  --surface: rgba(255, 255, 255, 0.68);
+  --surface-2: rgba(255, 255, 255, 0.86);
+  --surface-3: rgba(11, 16, 32, 0.06);
+  --stroke: rgba(11, 16, 32, 0.1);
+  --stroke-2: rgba(11, 16, 32, 0.18);
+  --focus-ring: #0b1020;
+  --shadow-1: 0 18px 40px -20px rgba(15, 23, 42, 0.35);
+  --shadow-2: 0 40px 90px -34px rgba(15, 23, 42, 0.4);
+}
+
+html[data-contrast="high"] {
+  --text-2: rgba(255, 255, 255, 0.95);
+  --text-3: rgba(255, 255, 255, 0.8);
+  --stroke: rgba(255, 255, 255, 0.4);
+  --stroke-2: rgba(255, 255, 255, 0.7);
+  --surface-3: rgba(255, 255, 255, 0.14);
+}
+
+html[data-theme="light"] #wallpaper {
+  background:
+    radial-gradient(120% 90% at 12% 8%, hsl(var(--accent-h) 85% 78% / 0.95), transparent 62%),
+    radial-gradient(90% 80% at 88% 14%, hsl(calc(var(--accent-h) + 55) 85% 80% / 0.9), transparent 60%),
+    radial-gradient(100% 100% at 50% 110%, hsl(calc(var(--accent-h) - 30) 70% 88% / 0.95), transparent 70%),
+    linear-gradient(170deg, #f4f7fd, #dfe6f4);
+}
+html[data-theme="light"] #wallpaper .mesh { opacity: 0.35; filter: blur(80px); }
+html[data-theme="light"] #wallpaper .grain { opacity: 0.12; }
+html[data-theme="light"] #vignette { background: radial-gradient(120% 90% at 50% 45%, transparent 45%, rgba(90, 110, 150, 0.26) 100%); }
+html[data-theme="light"] .card .tile { border-color: rgba(15, 23, 42, 0.14); box-shadow: 0 10px 24px -14px rgba(15, 23, 42, 0.45); }
+html[data-theme="light"] .card .label { color: rgba(15, 23, 42, 0.78); }
+html[data-theme="light"] .card.is-focused .label { color: #0b1020; }
+html[data-theme="light"] .pill, html[data-theme="light"] .btn { color: #0b1020; }
+html[data-theme="light"] .row-head, html[data-theme="light"] .clock .date { color: rgba(15, 23, 42, 0.55); }
+html[data-theme="light"] #infobar { color: rgba(15, 23, 42, 0.55); }
+html[data-theme="light"] #infobar .k { color: rgba(15, 23, 42, 0.8); }
+
+html {
+  font-size: calc(16px * var(--text-scale, 1));
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--bg-0);
+  color: var(--text);
+  font-family: "Inter", "Segoe UI", Roboto, "Helvetica Neue", system-ui, -apple-system, sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+  cursor: default;
+}
+
+button, input, select { font: inherit; color: inherit; }
+button { background: none; border: 0; cursor: pointer; }
+input, textarea { user-select: text; }
+::-webkit-scrollbar { width: 0; height: 0; }
+.hscroll { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.hscroll::-webkit-scrollbar { display: none; }
+.hidden { display: none !important; }
+.nowrap { white-space: nowrap; }
+
+/* ---------- 2. Duvar kağıdı / atmosfer ---------- */
+#wallpaper {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 12% 8%, hsl(var(--accent-h) 60% 22% / 0.9), transparent 62%),
+    radial-gradient(90% 80% at 88% 14%, hsl(calc(var(--accent-h) + 55) 62% 24% / 0.85), transparent 60%),
+    radial-gradient(100% 100% at 50% 110%, hsl(calc(var(--accent-h) - 30) 55% 16% / 0.95), transparent 70%),
+    linear-gradient(170deg, var(--bg-1), var(--bg-0));
+  transition: background 900ms var(--ease);
+}
+
+#wallpaper .mesh {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  opacity: 0.55;
+  will-change: transform;
+}
+#wallpaper .mesh-a {
+  width: 60vmax; height: 60vmax; left: -14vmax; top: -22vmax;
+  background: radial-gradient(circle, hsl(var(--accent-h) 90% 58% / 0.55), transparent 62%);
+  animation: drift-a 34s ease-in-out infinite alternate;
+}
+#wallpaper .mesh-b {
+  width: 52vmax; height: 52vmax; right: -12vmax; top: 4vmax;
+  background: radial-gradient(circle, hsl(calc(var(--accent-h) + 62) 92% 62% / 0.42), transparent 62%);
+  animation: drift-b 42s ease-in-out infinite alternate;
+}
+#wallpaper .mesh-c {
+  width: 46vmax; height: 46vmax; left: 28vmax; bottom: -24vmax;
+  background: radial-gradient(circle, hsl(calc(var(--accent-h) - 42) 88% 56% / 0.38), transparent 62%);
+  animation: drift-c 50s ease-in-out infinite alternate;
+}
+@keyframes drift-a { to { transform: translate3d(8vmax, 6vmax, 0) scale(1.12); } }
+@keyframes drift-b { to { transform: translate3d(-9vmax, 8vmax, 0) scale(1.08); } }
+@keyframes drift-c { to { transform: translate3d(6vmax, -7vmax, 0) scale(1.15); } }
+
+#wallpaper .grain {
+  position: absolute; inset: 0; opacity: 0.22; mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+#vignette {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: radial-gradient(120% 90% at 50% 45%, transparent 42%, rgba(0, 0, 0, 0.62) 100%);
+}
+#nightFilter {
+  position: fixed; inset: 0; z-index: 2; pointer-events: none;
+  background: rgba(255, 150, 40, 0.12);
+  mix-blend-mode: multiply;
+  opacity: 0;
+  transition: opacity 500ms ease;
+}
+#nightFilter.on { opacity: 1; }
+#dimmer {
+  position: fixed; inset: 0; z-index: 3; pointer-events: none;
+  background: #000; opacity: 0;
+  transition: opacity 200ms linear;
+}
+
+/* Odak halesi (aura) — odaklanan öğeyi takip eder */
+#halo {
+  position: fixed; z-index: 4; pointer-events: none;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--accent-glow), transparent 68%);
+  filter: blur(34px);
+  opacity: 0;
+  transition: transform 260ms var(--ease), width 260ms var(--ease), height 260ms var(--ease), opacity 320ms ease;
+  will-change: transform, width, height;
+}
+#halo.on { opacity: 0.85; }
+
+/* ---------- 3. Sahne ---------- */
+#stage {
+  position: relative; z-index: 5;
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  padding: clamp(10px, 1.4vw, 26px) clamp(18px, 2.6vw, 56px) clamp(14px, 1.8vw, 34px);
+  gap: clamp(8px, 1vw, 18px);
+}
+
+/* ---------- 4. Durum çubuğu ---------- */
+#statusbar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+.sb-group { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.sb-group.right { justify-content: flex-end; }
+
+.pill {
+  display: inline-flex; align-items: center; gap: 8px;
+  height: 38px; padding: 0 14px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  border: 1px solid var(--stroke);
+  backdrop-filter: blur(var(--blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(140%);
+  color: var(--text);
+  font-size: 13px; font-weight: 550;
+  white-space: nowrap;
+  transition: transform 180ms var(--ease), background 180ms ease, border-color 180ms ease;
+}
+.pill svg { width: 16px; height: 16px; flex: none; }
+.pill.muted { color: var(--text-3); }
+.pill.ghost { background: transparent; border-color: transparent; }
+.pill.on { background: var(--accent-soft); border-color: hsl(var(--accent-h) var(--accent-s) var(--accent-l) / 0.4); color: hsl(var(--accent-h) 100% 88%); }
+.pill.live .dot { width: 7px; height: 7px; border-radius: 50%; background: #ff4d6a; box-shadow: 0 0 0 0 rgba(255, 77, 106, 0.7); animation: livePulse 2s infinite; }
+@keyframes livePulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 77, 106, 0.65); }
+  70% { box-shadow: 0 0 0 9px rgba(255, 77, 106, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 77, 106, 0); }
+}
+.pill .badge {
+  min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: #ff4d6a; color: #fff; font-size: 11px; font-weight: 700;
+  display: grid; place-items: center;
+}
+.clock {
+  display: flex; flex-direction: column; align-items: center; gap: 1px;
+  text-align: center;
+}
+.clock .time {
+  font-size: clamp(20px, 2.1vw, 34px); font-weight: 700; letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums; line-height: 1.05;
+}
+.clock .date { font-size: clamp(11px, 0.85vw, 14px); color: var(--text-3); font-weight: 500; }
+
+/* ---------- 5. Ana ekran satırları ---------- */
+#home { min-height: 0; display: flex; flex-direction: column; gap: clamp(6px, 0.8vw, 14px); overflow-y: auto; overflow-x: hidden; }
+#rows { flex: none; }
+
+.row { position: relative; }
+.row-head {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 6px 6px;
+  font-size: 12px; font-weight: 650; letter-spacing: 0.09em; text-transform: uppercase;
+  color: var(--text-3);
+}
+.row-head .rule { flex: 1; height: 1px; background: linear-gradient(90deg, var(--stroke), transparent); }
+.row-head .count { font-weight: 500; letter-spacing: 0.04em; text-transform: none; }
+
+.row-scroller {
+  display: flex; align-items: flex-end; gap: clamp(10px, 1.1vw, 20px);
+  padding: 8px 30px 10px;
+  overflow-x: auto; overflow-y: hidden;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+}
+.row-scroller::-webkit-scrollbar { display: none; }
+
+.card {
+  position: relative;
+  flex: none;
+  width: clamp(80px, 7vw, 128px);
+  display: flex; flex-direction: column; align-items: center; gap: 9px;
+  transition: transform 240ms var(--ease);
+  transform-origin: 50% 60%;
+}
+.card .tile {
+  position: relative;
+  width: 100%; aspect-ratio: 1 / 1;
+  border-radius: clamp(18px, 1.6vw, 30px);
+  background: var(--tile-bg, linear-gradient(150deg, #2b3550, #151c2c));
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  display: grid; place-items: center;
+  overflow: hidden;
+  box-shadow: 0 12px 28px -14px rgba(0, 0, 0, 0.8);
+  transition: box-shadow 240ms var(--ease), border-color 240ms ease;
+}
+.card .tile::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0) 45%);
+  opacity: 0.7; pointer-events: none;
+}
+.card .tile svg { width: 46%; height: 46%; stroke: #fff; stroke-width: 1.6; fill: none; stroke-linecap: round; stroke-linejoin: round; opacity: 0.95; }
+.card .label {
+  font-size: clamp(10px, 0.78vw, 13px); font-weight: 550; color: var(--text-2);
+  max-width: 100%; text-align: center;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.card .tag {
+  position: absolute; top: 8px; left: 8px;
+  padding: 2px 7px; border-radius: 999px;
+  font-size: 9px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.55); color: #fff; backdrop-filter: blur(8px);
+}
+.card .tag.live { background: #ff4d6a; }
+.card .tag.new { background: hsl(var(--accent-h) 90% 55%); color: #04121a; }
+
+/* Widget kartları daha geniş */
+.card.wide { width: clamp(150px, 15.2vw, 252px); }
+.card.wide .tile { aspect-ratio: 16 / 9; border-radius: clamp(16px, 1.4vw, 26px); }
+.card.tall { width: clamp(140px, 12vw, 220px); }
+.card.tall .tile { aspect-ratio: 3 / 4; }
+
+/* Odak durumu */
+[data-focusable] { outline: none; }
+.card.is-focused { transform: translateY(-8px) scale(1.07); z-index: 6; }
+.card.is-focused .tile {
+  border-color: rgba(255, 255, 255, 0.5);
+  box-shadow: 0 0 0 3px var(--focus-ring), 0 0 0 7px rgba(255, 255, 255, 0.18), 0 26px 54px -14px var(--accent-glow);
+}
+.card.is-focused .label { color: var(--text); font-weight: 650; }
+
+.pill.is-focused, .btn.is-focused, .qs-tile.is-focused, .nav-item.is-focused, .tile-btn.is-focused, .opt.is-focused, .list-item.is-focused {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+  background: var(--accent-soft);
+  border-color: var(--stroke-2);
+}
+.card.is-focused::before {
+  content: ""; position: absolute; inset: -18% -10% -30%;
+  border-radius: 40px; background: radial-gradient(ellipse at 50% 60%, var(--accent-glow), transparent 70%);
+  filter: blur(18px); opacity: 0.75; z-index: -1;
+}
+
+/* Alt bilgi şeridi */
+#infobar {
+  display: flex; align-items: center; gap: 12px;
+  min-height: 34px; padding: 0 8px;
+  font-size: 12.5px; color: var(--text-3);
+}
+#infobar .k { color: var(--text-2); font-weight: 600; }
+#infobar .kbd {
+  display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 6px;
+  border-radius: 6px; background: var(--surface-3); border: 1px solid var(--stroke);
+  font-size: 10.5px; font-weight: 700; color: var(--text-2);
+}
+
+/* ---------- 6. Katmanlar ---------- */
+.layer {
+  position: fixed; inset: 0; z-index: 40;
+  display: none;
+}
+.layer.open { display: block; }
+.layer.anim-in { animation: layerIn 260ms var(--ease-out) both; }
+@keyframes layerIn { from { opacity: 0; } to { opacity: 1; } }
+
+.scrim {
+  position: absolute; inset: 0;
+  background: rgba(2, 4, 9, 0.66);
+  backdrop-filter: blur(14px) saturate(120%);
+  -webkit-backdrop-filter: blur(14px) saturate(120%);
+  animation: fadeIn 220ms ease both;
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+.panel {
+  position: relative;
+  background: var(--surface-2);
+  backdrop-filter: blur(38px) saturate(150%);
+  -webkit-backdrop-filter: blur(38px) saturate(150%);
+  border: 1px solid var(--stroke);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-2);
+  animation: panelIn 300ms var(--ease-out) both;
+  overflow: hidden;
+}
+@keyframes panelIn { from { opacity: 0; transform: translateY(18px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+.panel-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 18px 20px 14px;
+  border-bottom: 1px solid var(--stroke);
+}
+.panel-head h2 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+.panel-head .sub { font-size: 12px; color: var(--text-3); }
+.panel-body { padding: 16px 20px 20px; }
+
+.modal-center { display: grid; place-items: center; padding: clamp(16px, 3vw, 60px); }
+.modal-center .panel { width: min(920px, 94vw); max-height: 88dvh; display: flex; flex-direction: column; }
+.modal-center .panel-body { overflow: auto; }
+
+/* Sağ panel (çekmece) */
+.drawer { display: none; }
+.drawer.open { display: block; }
+.drawer .scrim { animation: fadeIn 200ms ease both; }
+.drawer .panel {
+  position: absolute; top: 0; right: 0; bottom: 0;
+  width: min(430px, 92vw);
+  border-radius: var(--radius-lg) 0 0 var(--radius-lg);
+  border-right: 0;
+  animation: drawerIn 320ms var(--ease-out) both;
+  display: flex; flex-direction: column;
+}
+@keyframes drawerIn { from { transform: translateX(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- 7. Butonlar & formlar ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  height: 38px; padding: 0 16px; border-radius: 999px;
+  background: var(--surface-3); border: 1px solid var(--stroke);
+  color: var(--text); font-size: 13px; font-weight: 600;
+  transition: background 160ms ease, transform 160ms var(--ease), border-color 160ms ease;
+}
+.btn svg { width: 15px; height: 15px; }
+.btn:hover { background: rgba(255, 255, 255, 0.12); }
+.btn.primary { background: var(--accent); color: #051018; border-color: transparent; }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.danger { background: rgba(255, 77, 106, 0.16); border-color: rgba(255, 77, 106, 0.4); color: #ff9fb0; }
+.btn.icon { width: 38px; padding: 0; }
+.btn.sq { border-radius: 12px; }
+
+.switch {
+  position: relative; width: 46px; height: 26px; flex: none;
+  border-radius: 999px; background: rgba(255, 255, 255, 0.14);
+  border: 1px solid var(--stroke);
+  transition: background 200ms ease, border-color 200ms ease;
+}
+.switch::after {
+  content: ""; position: absolute; top: 2px; left: 2px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 240ms var(--ease);
+}
+.switch.on { background: var(--accent); border-color: transparent; }
+.switch.on::after { transform: translateX(20px); }
+
+.range {
+  -webkit-appearance: none; appearance: none;
+  width: 100%; height: 6px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  outline: none; cursor: pointer;
+}
+.range::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none;
+  width: 18px; height: 18px; border-radius: 50%;
+  background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  border: 3px solid var(--accent);
+}
+.range::-moz-range-thumb {
+  width: 14px; height: 14px; border-radius: 50%; background: #fff; border: 3px solid var(--accent);
+}
+
+.setting-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 13px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+.setting-row:last-child { border-bottom: 0; }
+.setting-row .grow { flex: 1; min-width: 0; }
+.setting-row .t { font-size: 13.5px; font-weight: 600; }
+.setting-row .d { font-size: 11.5px; color: var(--text-3); margin-top: 3px; line-height: 1.45; }
+.setting-row .val { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; min-width: 46px; text-align: right; }
+
+.seg { display: inline-flex; padding: 3px; gap: 2px; background: var(--surface-3); border: 1px solid var(--stroke); border-radius: 999px; }
+.seg button { padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--text-2); }
+.seg button.on { background: var(--accent); color: #051018; }
+
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 32px; padding: 0 13px; border-radius: 999px;
+  background: var(--surface-3); border: 1px solid var(--stroke);
+  font-size: 12px; font-weight: 600; color: var(--text-2);
+}
+.chip.on { background: var(--accent-soft); border-color: hsl(var(--accent-h) 90% 60% / 0.45); color: hsl(var(--accent-h) 100% 86%); }
+
+.list-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 12px; border-radius: 12px;
+  font-size: 13px; font-weight: 550; color: var(--text-2);
+}
+.list-item:hover { background: var(--surface-3); color: var(--text); }
+.list-item svg { width: 16px; height: 16px; opacity: 0.85; }
+
+/* ---------- 8. Hızlı ayarlar ---------- */
+.qs-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 16px 20px; }
+.qs-tile {
+  display: flex; align-items: center; gap: 11px;
+  padding: 13px 13px; border-radius: 16px;
+  background: var(--surface-3); border: 1px solid var(--stroke);
+  text-align: left;
+  transition: background 160ms ease, transform 160ms var(--ease);
+}
+.qs-tile:hover { background: rgba(255, 255, 255, 0.12); }
+.qs-tile .ic {
+  width: 34px; height: 34px; border-radius: 11px; flex: none;
+  display: grid; place-items: center;
+  background: rgba(255, 255, 255, 0.1);
+}
+.qs-tile .ic svg { width: 17px; height: 17px; }
+.qs-tile.on .ic { background: var(--accent); }
+.qs-tile.on .ic svg { color: #051018; }
+.qs-tile .txt { min-width: 0; }
+.qs-tile .txt b { display: block; font-size: 12.5px; font-weight: 650; }
+.qs-tile .txt span { display: block; font-size: 10.5px; color: var(--text-3); margin-top: 2px; }
+
+.slider-block { padding: 4px 20px 16px; }
+.slider-block .lab { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-3); margin-bottom: 10px; }
+.slider-block .row2 { display: flex; align-items: center; gap: 12px; }
+.slider-block .row2 svg { width: 17px; height: 17px; color: var(--text-2); }
+
+/* ---------- 9. Uygulama çekmecesi ---------- */
+#appDrawer .panel { width: min(1180px, 96vw); height: 88dvh; }
+.apps-grid {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: clamp(10px, 1.4vw, 22px);
+  padding: 20px 56px 26px 24px;
+  overflow: auto;
+  align-content: start;
+}
+.apps-grid .card { width: 100%; }
+.alpha-rail {
+  position: absolute; right: 10px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 2px;
+  padding: 8px 7px; border-radius: 999px;
+  background: var(--surface-3); border: 1px solid var(--stroke);
+  backdrop-filter: blur(20px);
+}
+.alpha-rail button {
+  width: 22px; height: 18px; border-radius: 6px;
+  font-size: 10px; font-weight: 700; color: var(--text-3);
+  display: grid; place-items: center;
+}
+.alpha-rail button.on { background: var(--accent); color: #051018; }
+
+/* ---------- 10. Canlı TV / EPG ---------- */
+#liveTv .panel { width: min(1180px, 96vw) !important; height: 88dvh; }
+.live-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 0; min-height: 0; flex: 1; }
+.live-stage {
+  position: relative; background: #05070d; overflow: hidden;
+  display: grid; place-items: center; min-height: 260px;
+}
+.live-stage canvas { width: 100%; height: 100%; display: block; object-fit: cover; }
+.live-overlay { position: absolute; inset: auto 0 0 0; padding: 20px 22px; background: linear-gradient(transparent, rgba(0, 0, 0, 0.85)); }
+.live-overlay .ch { font-size: 20px; font-weight: 750; }
+.live-overlay .pr { font-size: 12.5px; color: rgba(255, 255, 255, 0.7); margin-top: 4px; }
+.live-badge { position: absolute; top: 16px; left: 16px; }
+
+.epg-side { display: flex; flex-direction: column; min-height: 0; border-left: 1px solid var(--stroke); }
+.epg-head { padding: 16px 18px 12px; border-bottom: 1px solid var(--stroke); }
+.epg-head .now { font-size: 13px; color: var(--text-3); }
+.epg-head .now b { color: var(--text); font-weight: 650; }
+.epg-list { overflow: auto; padding: 8px 10px 16px; flex: 1; }
+.epg-item {
+  display: grid; grid-template-columns: 74px 1fr; gap: 12px;
+  padding: 10px 10px; border-radius: 12px; align-items: start;
+}
+.epg-item.now { background: var(--accent-soft); }
+.epg-item .time { font-size: 11.5px; color: var(--text-3); font-variant-numeric: tabular-nums; padding-top: 2px; }
+.epg-item .t { font-size: 13px; font-weight: 650; }
+.epg-item .d { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+.epg-item .bar { height: 3px; border-radius: 2px; background: var(--accent); margin-top: 7px; opacity: 0.8; }
+
+.channel-list { display: flex; flex-direction: column; gap: 4px; padding: 12px; }
+.ch-item { display: flex; align-items: center; gap: 12px; padding: 9px 10px; border-radius: 12px; }
+.ch-logo {
+  width: 40px; height: 40px; border-radius: 11px; flex: none;
+  display: grid; place-items: center; font-weight: 800; font-size: 14px; color: #05101c;
+}
+.ch-item .meta { min-width: 0; flex: 1; }
+.ch-item .meta b { display: block; font-size: 13px; font-weight: 650; }
+.ch-item .meta span { display: block; font-size: 11px; color: var(--text-3); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ch-num { font-size: 11px; color: var(--text-3); font-variant-numeric: tabular-nums; width: 26px; }
+
+/* ---------- 11. Arama ---------- */
+.search-wrap { position: relative; display: flex; align-items: center; gap: 10px; }
+.search-wrap svg { position: absolute; left: 16px; width: 18px; height: 18px; color: var(--text-3); }
+.search-input {
+  width: 100%; height: 52px; padding: 0 18px 0 46px;
+  border-radius: 999px; font-size: 15px; font-weight: 500;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid var(--stroke);
+  outline: none; transition: border-color 180ms ease, background 180ms ease;
+}
+.search-input:focus { border-color: var(--accent); background: rgba(255, 255, 255, 0.12); }
+.result-item { display: flex; align-items: center; gap: 13px; padding: 11px 12px; border-radius: 14px; }
+.result-item .ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--surface-3); flex: none; }
+.result-item .ic svg { width: 18px; height: 18px; }
+.result-item b { font-size: 13.5px; font-weight: 650; }
+.result-item span { font-size: 11.5px; color: var(--text-3); display: block; margin-top: 2px; }
+.result-item mark { background: transparent; color: var(--accent); font-weight: 750; }
+
+/* ---------- 12. Ses / mikrofon ---------- */
+.voice-ring { display: grid; place-items: center; gap: 16px; padding: 36px 20px; }
+.mic-orb {
+  width: 92px; height: 92px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--accent), var(--accent-2));
+  display: grid; place-items: center;
+  box-shadow: 0 0 0 0 var(--accent-glow);
+  animation: micPulse 2.2s ease-out infinite;
+}
+.mic-orb svg { width: 34px; height: 34px; color: #051018; }
+@keyframes micPulse {
+  0% { box-shadow: 0 0 0 0 var(--accent-glow); }
+  70% { box-shadow: 0 0 0 34px transparent; }
+  100% { box-shadow: 0 0 0 0 transparent; }
+}
+.wave { display: flex; align-items: flex-end; gap: 4px; height: 46px; }
+.wave i { width: 4px; border-radius: 2px; background: var(--accent); height: 20%; animation: eq 1s ease-in-out infinite; }
+.wave i:nth-child(2) { animation-delay: .12s } .wave i:nth-child(3) { animation-delay: .24s }
+.wave i:nth-child(4) { animation-delay: .36s } .wave i:nth-child(5) { animation-delay: .48s }
+.wave i:nth-child(6) { animation-delay: .6s }  .wave i:nth-child(7) { animation-delay: .72s }
+.wave i:nth-child(8) { animation-delay: .84s } .wave i:nth-child(9) { animation-delay: .96s }
+@keyframes eq { 0%, 100% { height: 18%; } 50% { height: 92%; } }
+.voice-text { font-size: 17px; font-weight: 650; text-align: center; min-height: 26px; }
+.voice-hint { font-size: 12px; color: var(--text-3); text-align: center; }
+
+/* ---------- 13. Bildirimler ---------- */
+.notif {
+  padding: 13px 14px; border-radius: 15px;
+  background: var(--surface-3); border: 1px solid var(--stroke);
+  display: flex; gap: 12px; align-items: flex-start;
+}
+.notif .ic { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; background: var(--accent-soft); flex: none; }
+.notif .ic svg { width: 17px; height: 17px; color: var(--accent); }
+.notif b { font-size: 13px; font-weight: 650; display: block; }
+.notif p { margin: 3px 0 0; font-size: 11.5px; color: var(--text-3); line-height: 1.45; }
+.notif .act { display: flex; gap: 8px; margin-top: 10px; }
+.notif .act .chip { height: 28px; font-size: 11px; }
+
+.heads-up {
+  position: fixed; z-index: 60; bottom: 54px; left: 22px;
+  width: 340px; padding: 14px 16px; border-radius: 18px;
+  background: var(--surface-2); border: 1px solid var(--stroke);
+  backdrop-filter: blur(30px); box-shadow: var(--shadow-2);
+  animation: huIn 320ms var(--ease-out) both;
+}
+@keyframes huIn { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* ---------- 14. Toast ---------- */
+#toastWrap { position: fixed; z-index: 70; bottom: 26px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.toast {
+  display: flex; align-items: center; gap: 10px;
+  padding: 11px 17px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--stroke);
+  backdrop-filter: blur(26px); box-shadow: var(--shadow-1);
+  font-size: 13px; font-weight: 550;
+  animation: toastIn 260ms var(--ease-out) both;
+}
+.toast svg { width: 15px; height: 15px; color: var(--accent); }
+@keyframes toastIn { from { transform: translateY(14px); opacity: 0; } to { transform: none; opacity: 1; } }
+.toast.out { animation: toastOut 240ms ease forwards; }
+@keyframes toastOut { to { transform: translateY(10px); opacity: 0; } }
+
+/* ---------- 15. Radyal menü ---------- */
+.radial-wrap { position: absolute; inset: 0; display: grid; place-items: center; }
+.radial {
+  position: relative; width: 420px; height: 420px;
+  display: grid; place-items: center;
+  transform: translate(-50%, -50%);
+}
+.radial-btn {
+  position: absolute; width: 92px; height: 92px; border-radius: 50%;
+  display: grid; place-items: center; gap: 2px;
+  background: var(--surface-2); border: 1px solid var(--stroke-2);
+  backdrop-filter: blur(24px); box-shadow: var(--shadow-1);
+  font-size: 10.5px; font-weight: 650; color: var(--text-2); gap: 3px;
+  transition: transform 200ms var(--ease), background 200ms ease, border-color 200ms ease;
+}
+.radial-btn svg { width: 21px; height: 21px; color: var(--text); }
+.radial-btn:hover { transform: scale(1.08); background: var(--accent-soft); }
+.radial-btn.danger svg { color: #ff8098; }
+.radial-center {
+  width: 132px; height: 132px; border-radius: 30px;
+  display: grid; place-items: center; text-align: center; padding: 12px;
+  background: var(--surface-2); border: 1px solid var(--stroke-2);
+  backdrop-filter: blur(24px); box-shadow: var(--shadow-2);
+  font-size: 12px; font-weight: 650;
+}
+.radial-center small { display: block; font-size: 10px; color: var(--text-3); font-weight: 500; margin-top: 4px; }
+
+/* ---------- 16. PiP / Oynatıcı ---------- */
+#pip {
+  position: fixed; z-index: 45; right: 28px; bottom: 28px;
+  width: 340px; aspect-ratio: 16 / 9;
+  border-radius: 18px; overflow: hidden;
+  background: #04060b; border: 1px solid var(--stroke-2);
+  box-shadow: var(--shadow-2);
+  display: none;
+}
+#pip.open { display: block; animation: panelIn 300ms var(--ease-out) both; }
+#pip canvas { width: 100%; height: 100%; display: block; }
+.pip-bar {
+  position: absolute; inset: auto 0 0 0; padding: 9px 12px;
+  display: flex; align-items: center; gap: 10px;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.9));
+  font-size: 11.5px; font-weight: 600;
+}
+.pip-bar .grow { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pip-bar button { width: 26px; height: 26px; border-radius: 8px; background: rgba(255, 255, 255, 0.12); display: grid; place-items: center; }
+.pip-bar button svg { width: 13px; height: 13px; }
+
+/* ---------- 17. Kumanda / pil ---------- */
+.remote-visual {
+  width: 150px; height: 300px; margin: 0 auto 22px;
+  border-radius: 26px; background: linear-gradient(160deg, #1a2133, #0d1220);
+  border: 1px solid var(--stroke); position: relative;
+  box-shadow: var(--shadow-2);
+  animation: remotePing 1.4s ease-in-out infinite;
+}
+@keyframes remotePing {
+  0%, 100% { box-shadow: var(--shadow-2), 0 0 0 0 var(--accent-glow); }
+  50% { box-shadow: var(--shadow-2), 0 0 0 18px transparent; }
+}
+.remote-visual .dpad {
+  position: absolute; top: 74px; left: 50%; transform: translateX(-50%);
+  width: 62px; height: 62px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #2b3550, #151b2b);
+  border: 1px solid var(--stroke);
+}
+.batt { width: 100%; height: 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+.batt i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #39d98a, #7cf2b0); }
+.batt.low i { background: linear-gradient(90deg, #ffb020, #ffd166); }
+.batt.crit i { background: linear-gradient(90deg, #ff4d6a, #ff8098); }
+
+/* ---------- 18. QR ---------- */
+.qr-box { display: grid; place-items: center; padding: 24px; }
+.qr-canvas { background: #fff; padding: 14px; border-radius: 18px; box-shadow: var(--shadow-1); }
+.qr-code { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 15px; letter-spacing: 0.14em; color: var(--accent); font-weight: 600; }
+
+/* ---------- 19. Screensaver / audio-only / HUD ---------- */
+#screensaver {
+  position: fixed; inset: 0; z-index: 55; display: none;
+  background: rgba(2, 4, 10, 0.92);
+  backdrop-filter: blur(30px);
+  align-items: center; justify-content: center;
+}
+#screensaver.open { display: flex; }
+.ss-clock { font-size: clamp(64px, 13vw, 190px); font-weight: 250; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.ss-sub { text-align: center; color: var(--text-3); font-size: 15px; margin-top: 8px; letter-spacing: 0.05em; }
+
+#audioOnly {
+  position: fixed; inset: 0; z-index: 56; display: none;
+  background: #000;
+  align-items: center; justify-content: center; flex-direction: column; gap: 18px;
+}
+#audioOnly.open { display: flex; }
+.audio-bars { display: flex; align-items: flex-end; gap: 7px; height: 90px; }
+.audio-bars i { width: 8px; border-radius: 4px; background: var(--accent); animation: eq 1.1s ease-in-out infinite; }
+
+#hud {
+  position: fixed; z-index: 65; top: 14px; right: 14px;
+  padding: 10px 13px; border-radius: 14px;
+  background: rgba(4, 7, 14, 0.86); border: 1px solid var(--stroke);
+  font-family: ui-monospace, Menlo, monospace; font-size: 11px; line-height: 1.7;
+  color: #9ff5c8; display: none;
+}
+#hud.open { display: block; }
+
+/* ---------- 20. Ayarlar ---------- */
+.settings-layout { display: grid; grid-template-columns: 240px 1fr; min-height: 0; flex: 1; }
+.settings-nav { padding: 14px 10px; border-right: 1px solid var(--stroke); overflow: auto; }
+.settings-nav .nav-item {
+  display: flex; align-items: center; gap: 11px; width: 100%;
+  padding: 10px 12px; border-radius: 12px; font-size: 13px; font-weight: 600; color: var(--text-2);
+  text-align: left;
+}
+.settings-nav .nav-item svg { width: 16px; height: 16px; opacity: 0.9; }
+.settings-nav .nav-item.on { background: var(--accent-soft); color: hsl(var(--accent-h) 100% 88%); }
+.settings-content { overflow: auto; padding: 18px 22px 26px; }
+.settings-content h3 { margin: 0 0 4px; font-size: 17px; font-weight: 700; }
+.settings-content .hint { margin: 0 0 14px; font-size: 12px; color: var(--text-3); }
+.group-title { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); margin: 18px 0 6px; }
+
+.wall-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+.wall-item { aspect-ratio: 16 / 10; border-radius: 14px; border: 2px solid transparent; overflow: hidden; position: relative; }
+.wall-item.on { border-color: var(--accent); }
+.wall-item span {
+  position: absolute; left: 8px; bottom: 7px; font-size: 11px; font-weight: 650;
+  padding: 3px 8px; border-radius: 999px; background: rgba(0, 0, 0, 0.55); backdrop-filter: blur(6px);
+}
+.accent-row { display: flex; gap: 10px; flex-wrap: wrap; }
+.accent-dot {
+  width: 34px; height: 34px; border-radius: 50%;
+  border: 2px solid transparent; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.12);
+}
+.accent-dot.on { border-color: #fff; transform: scale(1.08); }
+
+/* ---------- 21. Profil ---------- */
+.profile-card {
+  display: flex; align-items: center; gap: 12px; padding: 11px 12px;
+  border-radius: 14px; border: 1px solid var(--stroke); background: var(--surface-3);
+}
+.avatar {
+  width: 42px; height: 42px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; font-weight: 800; font-size: 16px; color: #05101c;
+}
+
+/* ---------- 22. Widget içerikleri ---------- */
+.w-clock { display: grid; place-items: center; height: 100%; gap: 2px; }
+.w-clock .t { font-size: 34px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.w-clock .d { font-size: 12px; color: var(--text-3); }
+.w-weather { display: flex; align-items: center; gap: 14px; height: 100%; padding: 0 18px; }
+.w-weather .deg { font-size: 38px; font-weight: 700; letter-spacing: -0.03em; }
+.w-weather .info b { display: block; font-size: 13.5px; font-weight: 650; white-space: nowrap; }
+.w-weather .info span { display: block; font-size: 11.5px; color: var(--text-3); margin-top: 3px; white-space: nowrap; }
+.w-weather .info { min-width: 0; }
+.w-now { display: flex; align-items: center; gap: 13px; height: 100%; padding: 0 16px; }
+.w-now .art { width: 52px; height: 52px; border-radius: 14px; background: var(--accent-soft); display: grid; place-items: center; flex: none; }
+.w-now .art svg { width: 22px; height: 22px; color: var(--accent); }
+.w-now b { display: block; font-size: 13px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-now span { display: block; font-size: 11px; color: var(--text-3); margin-top: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-now .info { min-width: 0; }
+.w-cal { padding: 14px 16px; height: 100%; display: flex; flex-direction: column; gap: 7px; }
+.w-cal .ev { display: flex; gap: 9px; align-items: center; font-size: 11.5px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w-cal .ev i { width: 3px; height: 14px; border-radius: 2px; background: var(--accent); flex: none; }
+.w-photos { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 4px; height: 100%; padding: 6px; }
+.card .tile > .w-clock, .card .tile > .w-weather, .card .tile > .w-now, .card .tile > .w-cal, .card .tile > .w-photos { width: 100%; height: 100%; }
+.w-photos i { border-radius: 9px; opacity: 0.9; box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
+.w-photos i:nth-child(1) { background: linear-gradient(140deg,#6ee7ff,#2563eb); }
+.w-photos i:nth-child(2) { background: linear-gradient(140deg,#fda4af,#be123c); }
+.w-photos i:nth-child(3) { background: linear-gradient(140deg,#fcd34d,#d97706); }
+.w-photos i:nth-child(4) { background: linear-gradient(140deg,#a7f3d0,#059669); }
+.w-photos i:nth-child(5) { background: linear-gradient(140deg,#c4b5fd,#7c3aed); }
+.w-photos i:nth-child(6) { background: linear-gradient(140deg,#fbcfe8,#db2777); }
+
+/* ---------- 23. Edit modu ---------- */
+body.edit-mode .card .tile { outline: 2px dashed rgba(255, 255, 255, 0.35); outline-offset: 3px; }
+.edit-banner {
+  position: fixed; z-index: 55; left: 50%; bottom: 26px; transform: translateX(-50%);
+  display: none; align-items: center; gap: 12px;
+  padding: 12px 16px; border-radius: 999px;
+  background: var(--surface-2); border: 1px solid var(--stroke-2);
+  backdrop-filter: blur(26px); box-shadow: var(--shadow-2);
+  font-size: 13px; font-weight: 600;
+}
+body.edit-mode .edit-banner { display: flex; }
+
+/* ---------- 24. Erişilebilirlik & azaltılmış hareket ---------- */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 60ms !important; }
+}
+html[data-motion="reduced"] * { animation-duration: 0.01ms !important; transition-duration: 60ms !important; }
+html[data-text="large"] { --text-scale: 1.18; }
+html[data-text="xlarge"] { --text-scale: 1.36; }
+
+/* ---------- 25. Küçük ekran uyarlaması ---------- */
+@media (max-width: 720px) {
+  #statusbar { grid-template-columns: 1fr; justify-items: center; }
+  .sb-group.right { justify-content: center; }
+  .live-layout, .settings-layout { grid-template-columns: 1fr; }
+  .epg-side { display: none; }
+  .settings-nav { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Atmosfer katmanları ===== -->
+<div id="wallpaper">
+  <div class="mesh mesh-a"></div>
+  <div class="mesh mesh-b"></div>
+  <div class="mesh mesh-c"></div>
+  <div class="grain"></div>
+</div>
+<div id="vignette"></div>
+<div id="nightFilter"></div>
+<div id="dimmer"></div>
+<div id="halo"></div>
+
+<!-- ===== Sahne ===== -->
+<main id="stage">
+  <header id="statusbar">
+    <div class="sb-group">
+      <button class="pill live" id="btnLiveTv" data-focusable data-action="live-tv" title="Canlı TV">
+        <span class="dot"></span><span>CANLI TV</span>
+      </button>
+      <button class="pill" id="btnHdmi" data-focusable data-action="hdmi" title="HDMI Kaynağı">
+        <span class="hdmi-name">HDMI 1</span>
+      </button>
+      <button class="pill icon" id="btnMic" data-focusable data-action="voice" title="Sesli Arama">
+        <span class="mic-icon"></span>
+      </button>
+    </div>
+
+    <div class="clock">
+      <div class="time" id="clockTime">00:00</div>
+      <div class="date" id="clockDate">—</div>
+    </div>
+
+    <div class="sb-group right">
+      <button class="pill" id="btnWeather" data-focusable data-action="weather" title="Hava Durumu">
+        <span class="weather-icon"></span><span id="weatherChip">12°</span>
+      </button>
+      <button class="pill" id="btnNet" data-focusable data-action="network" title="Ağ">
+        <span class="net-icon"></span><span id="netLabel">Bağlı</span>
+      </button>
+      <button class="pill" id="btnNotif" data-focusable data-action="notifications" title="Bildirimler">
+        <span class="bell-icon"></span><span id="notifCount" class="badge hidden">0</span>
+      </button>
+      <button class="pill icon" id="btnAllApps" data-focusable data-action="open-apps" title="Tüm uygulamalar"></button>
+      <button class="pill icon" id="btnProfile" data-focusable data-action="profiles" title="Profiller"></button>
+      <button class="pill icon" id="btnSettings" data-focusable data-action="settings" title="Ayarlar"></button>
+      <button class="pill icon" id="btnPower" data-focusable data-action="power" title="Güç"></button>
+    </div>
+  </header>
+
+  <section id="home">
+    <div id="rows"></div>
+  </section>
+
+  <div id="infobar">
+    <span class="k" id="infoTitle">Ana ekran</span>
+    <span class="kbd">OK</span><span>seç</span>
+    <span class="kbd">◀ ▶</span><span>gezin</span>
+    <span class="kbd">MENÜ</span><span>seçenekler</span>
+    <span class="kbd">GERİ</span><span>çıkış</span>
+    <span id="infoExtra" class="muted"></span>
+  </div>
+</main>
+
+<!-- ===== Canlı TV / EPG ===== -->
+<div class="layer" id="liveTv" data-layer="liveTv">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel" style="display:flex;flex-direction:column;max-height:88dvh">
+      <div class="panel-head">
+        <h2>Canlı TV</h2>
+        <span class="sub">Yayın rehberi ve kanallar</span>
+        <div style="flex:1"></div>
+        <button class="chip" id="liveEpgToggle">EPG</button>
+        <button class="btn icon sq" data-close aria-label="Kapat"></button>
+      </div>
+      <div class="live-layout">
+        <div class="live-stage">
+          <canvas id="liveCanvas" width="960" height="540"></canvas>
+          <span class="pill live live-badge"><span class="dot"></span> YAYINDA</span>
+          <div class="live-overlay">
+            <div class="ch" id="liveChannel">Kanal</div>
+            <div class="pr" id="liveProgram">Program</div>
+            <div class="pr" id="liveNow" style="margin-top:2px"></div>
+          </div>
+        </div>
+        <div class="epg-side">
+          <div class="epg-head">
+            <div class="now">Şu an <b id="liveNowTime">--:--</b> · <span id="liveChCount">0 kanal</span></div>
+          </div>
+          <div class="epg-list" id="epgList"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Uygulama çekmecesi ===== -->
+<div class="layer" id="appDrawer" data-layer="appDrawer">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Tüm uygulamalar</h2>
+        <span class="sub" id="appCount">0 uygulama</span>
+        <div style="flex:1"></div>
+        <div class="search-wrap" style="max-width:320px;flex:1">
+          <span class="search-ico"></span>
+          <input class="search-input" id="drawerSearch" placeholder="Uygulama ara…" />
+        </div>
+        <button class="btn icon sq" data-close aria-label="Kapat"></button>
+      </div>
+      <div style="position:relative;display:flex;min-height:0;flex:1">
+        <div class="apps-grid" id="appsGrid"></div>
+        <div class="alpha-rail" id="alphaRail"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Global arama ===== -->
+<div class="layer" id="searchModal" data-layer="searchModal">
+  <div class="scrim" data-close></div>
+  <div class="modal-center" style="align-items:flex-start;padding-top:8vh">
+    <div class="panel" style="width:min(760px,94vw)">
+      <div class="panel-head" style="gap:14px">
+        <div class="search-wrap" style="flex:1">
+          <span class="search-ico"></span>
+          <input class="search-input" id="globalSearchInput" placeholder="Uygulama, kanal, ayar ara…" autocomplete="off" />
+        </div>
+        <button class="btn icon sq" data-close aria-label="Kapat"></button>
+      </div>
+      <div class="panel-body" style="padding:10px 12px 16px;max-height:56vh;overflow:auto" id="searchResults"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Sesli arama ===== -->
+<div class="layer" id="voiceModal" data-layer="voiceModal">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel" style="width:min(560px,94vw)">
+      <div class="voice-ring">
+        <div class="mic-orb"><span class="mic-icon big"></span></div>
+        <div class="wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <div class="voice-text" id="voiceText">Dinliyorum…</div>
+        <div class="voice-hint">Konuşun, örneğin "spor haberleri aç"</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Hızlı ayarlar ===== -->
+<div class="layer drawer" id="quickSettings" data-layer="quickSettings">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Hızlı ayarlar</h2>
+      <div style="flex:1"></div>
+      <button class="chip" data-action="open-settings">Tüm ayarlar</button>
+      <button class="btn icon sq" data-close aria-label="Kapat"></button>
+    </div>
+    <div class="qs-grid" id="qsGrid"></div>
+    <div class="slider-block">
+      <div class="lab"><span>Sessiz/ses</span><span id="volVal">%40</span></div>
+      <div class="row2"><span class="vol-ico"></span><input class="range" id="volSlider" type="range" min="0" max="100" value="40" /></div>
+    </div>
+    <div class="slider-block" style="padding-top:0">
+      <div class="lab"><span>Parlaklık</span><span id="briVal">%80</span></div>
+      <div class="row2"><span class="sun-ico"></span><input class="range" id="briSlider" type="range" min="10" max="100" value="80" /></div>
+    </div>
+    <div class="panel-head" style="border-top:1px solid var(--stroke);border-bottom:0">
+      <span class="sub" style="text-transform:uppercase;letter-spacing:.09em;font-weight:650;font-size:11px">Bildirimler</span>
+      <div style="flex:1"></div>
+      <button class="chip" data-action="clear-notif">Temizle</button>
+    </div>
+    <div class="panel-body" style="padding-top:8px;max-height:26vh;overflow:auto" id="qsNotifs"></div>
+  </div>
+</div>
+
+<!-- ===== Bildirimler ===== -->
+<div class="layer drawer" id="notifDrawer" data-layer="notifDrawer">
+  <div class="scrim" data-close></div>
+  <div class="panel">
+    <div class="panel-head">
+      <h2>Bildirimler</h2>
+      <span class="sub" id="notifSub">0 bildirim</span>
+      <div style="flex:1"></div>
+      <button class="chip" data-action="clear-notif">Tümünü temizle</button>
+      <button class="btn icon sq" data-close aria-label="Kapat"></button>
+    </div>
+    <div class="panel-body" style="display:flex;flex-direction:column;gap:9px;overflow:auto" id="notifList"></div>
+  </div>
+</div>
+
+<!-- ===== Ayarlar ===== -->
+<div class="layer" id="settingsPanel" data-layer="settingsPanel">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Ayarlar</h2>
+        <span class="sub" id="settingsCrumb">Görüntü ve ses</span>
+        <div style="flex:1"></div>
+        <button class="btn icon sq" data-close aria-label="Kapat"></button>
+      </div>
+      <div class="settings-layout">
+        <nav class="settings-nav" id="settingsNav"></nav>
+        <div class="settings-content" id="settingsContent"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Güç menüsü ===== -->
+<div class="layer" id="powerModal" data-layer="powerModal">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel" style="width:min(520px,94vw)">
+      <div class="panel-head"><h2>Güç</h2></div>
+      <div class="panel-body" style="display:flex;flex-direction:column;gap:9px" id="powerList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Kumanda bul ===== -->
+<div class="layer" id="remoteModal" data-layer="remoteModal">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel" style="width:min(460px,94vw)">
+      <div class="panel-head"><h2>Kumandayı bul</h2><span class="sub">ses çal</span></div>
+      <div class="panel-body" style="text-align:center">
+        <div class="remote-visual"><div class="dpad"></div></div>
+        <div class="batt" id="remoteBatt"><i style="width:78%"></i></div>
+        <div style="font-size:12px;color:var(--text-3);margin-top:9px" id="remoteBattLabel">Pil %78 · Şarj: Beklemede</div>
+        <div style="display:flex;gap:9px;justify-content:center;margin-top:16px">
+          <button class="btn" data-action="ring-remote">Ses çal</button>
+          <button class="btn" data-action="test-low-batt">Pil testi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== QR Drop ===== -->
+<div class="layer" id="qrModal" data-layer="qrModal">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel" style="width:min(480px,94vw)">
+      <div class="panel-head"><h2>QR Drop</h2><span class="sub">Telefondan TV'ye gönder</span></div>
+      <div class="panel-body">
+        <div class="qr-box"><canvas class="qr-canvas" id="qrCanvas" width="200" height="200"></canvas></div>
+        <div style="text-align:center;margin-top:14px"><div class="qr-code" id="qrCode">NOVA-4K2X9</div></div>
+        <div style="display:flex;gap:9px;justify-content:center;margin-top:18px">
+          <button class="btn primary" data-action="simulate-qr">Gönderimi simüle et</button>
+          <button class="btn" data-action="refresh-qr">Yeni kod</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Profil seçici ===== -->
+<div class="layer" id="profileModal" data-layer="profileModal">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel" style="width:min(560px,94vw)">
+      <div class="panel-head"><h2>Profiller</h2><span class="sub">Kimin hesabı?</span></div>
+      <div class="panel-body" style="display:flex;flex-direction:column;gap:9px" id="profileList"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Radyal menü (uzun bas) ===== -->
+<div class="layer" id="radialModal" data-layer="radialModal">
+  <div class="scrim" data-close></div>
+  <div class="radial-wrap">
+    <div class="radial" id="radial"></div>
+  </div>
+</div>
+
+<!-- ===== Yükleme / APK kurulum ===== -->
+<div class="layer" id="installModal" data-layer="installModal">
+  <div class="scrim" data-close></div>
+  <div class="modal-center">
+    <div class="panel" style="width:min(480px,94vw)">
+      <div class="panel-head"><h2>Uygulama kurulumu</h2><span class="sub" id="installSub">APK</span></div>
+      <div class="panel-body" id="installBody"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Yüzen oynatıcı (PiP) ===== -->
+<div id="pip">
+  <canvas id="pipCanvas" width="640" height="360"></canvas>
+  <div class="pip-bar">
+    <span class="grow" id="pipTitle">Canlı yayın</span>
+    <button data-action="pip-toggle" aria-label="Oynat"></button>
+    <button data-action="pip-close" aria-label="Kapat"></button>
+  </div>
+</div>
+
+<!-- ===== Heads-up bildirim ===== -->
+<div id="headsUpHost"></div>
+
+<!-- ===== Toast ===== -->
+<div id="toastWrap"></div>
+
+<!-- ===== Ses modu ===== -->
+<div id="audioOnly">
+  <div class="audio-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div style="font-size:15px;color:var(--text-2)">Ses modu · Ekran kapalı</div>
+</div>
+
+<!-- ===== Ekran koruyucu ===== -->
+<div id="screensaver">
+  <div>
+    <div class="ss-clock" id="ssClock">00:00</div>
+    <div class="ss-sub" id="ssSub">—</div>
+  </div>
+</div>
+
+<!-- ===== Performans HUD ===== -->
+<div id="hud"></div>
+
+<!-- ===== Düzenleme modu şeridi ===== -->
+<div class="edit-banner">
+  <span>Düzenleme modu</span>
+  <button class="chip" data-action="edit-add-row">Satır ekle</button>
+  <button class="chip" data-action="edit-add-app">Uygulama ekle</button>
+  <button class="chip primary" data-action="edit-done">Bitti</button>
+</div>
+
+<script>
+/* ==========================================================================
+   NOVA LAUNCHER — Çekirdek
+   İkon seti · Veri · Durum · Odak motoru (uzamsal navigasyon) · Render
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const L = (window.L = window.L || {});
+
+  /* ---------- 1. İkon seti (24x24 stroke) ---------- */
+  const I = {
+    home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5.6 9.6V20h12.8V9.6"/><path d="M9.8 20v-5.6h4.4V20"/>',
+    tv: '<rect x="2.5" y="4.5" width="19" height="12.5" rx="2.4"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+    search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.7-3.7"/>',
+    mic: '<rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/><path d="M8.5 21h7"/>',
+    sliders: '<path d="M4 6h9"/><path d="M17 6h3"/><circle cx="15" cy="6" r="2"/><path d="M4 12h3"/><path d="M11 12h9"/><circle cx="9" cy="12" r="2"/><path d="M4 18h9"/><path d="M17 18h3"/><circle cx="15" cy="18" r="2"/>',
+    power: '<path d="M12 3v9"/><path d="M6.7 6.7a8 8 0 1 0 10.6 0"/>',
+    bell: '<path d="M18 8.5a6 6 0 1 0-12 0c0 6-2.5 8-2.5 8h17S18 14.5 18 8.5"/><path d="M13.7 20a2 2 0 0 1-3.4 0"/>',
+    user: '<circle cx="12" cy="8" r="4"/><path d="M4.5 20.5a7.5 7.5 0 0 1 15 0"/>',
+    wifi: '<path d="M2.5 8.5a15 15 0 0 1 19 0"/><path d="M5.6 12a10.5 10.5 0 0 1 12.8 0"/><path d="M8.6 15.4a6 6 0 0 1 6.8 0"/><circle cx="12" cy="19" r="1.1"/>',
+    wifiOff: '<path d="m3 3 18 18"/><path d="M8.6 15.4a6 6 0 0 1 6.8 0"/><path d="M5.6 12a10.5 10.5 0 0 1 4-2.4"/><path d="M21.5 8.5a15 15 0 0 0-5.3-3"/><path d="M2.5 8.5a15 15 0 0 1 3.3-2.2"/><path d="M12 19h.01"/>',
+    cast: '<path d="M2.5 18.5a3.5 3.5 0 0 1 3.5 3.5"/><path d="M2.5 14a7.5 7.5 0 0 1 7.5 7.5"/><path d="M2.5 9.5a12 12 0 0 1 12 12"/><path d="M7.5 5h12a2 2 0 0 1 2 2v11"/>',
+    bluetooth: '<path d="m7 7.5 10 9-5 4V3.5l5 4-10 9"/>',
+    moon: '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 7.5 7.5 0 1 0 20 14.5Z"/>',
+    sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.2M12 19.8V22M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2 12h2.2M19.8 12H22M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"/>',
+    volume: '<path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="M15.4 9.6a3.4 3.4 0 0 1 0 4.8"/><path d="M18 7a7 7 0 0 1 0 10"/>',
+    mute: '<path d="M11 5 6.5 9H3v6h3.5L11 19z"/><path d="m15.5 10 4.5 4.5M20 10l-4.5 4.5"/>',
+    battery: '<rect x="2" y="7" width="17" height="10" rx="2.4"/><path d="M21.6 10.5v3"/><path d="M5 10.5v3"/>',
+    gamepad: '<rect x="2.5" y="7.5" width="19" height="10" rx="4"/><path d="M7 11v3M5.5 12.5h3"/><circle cx="16" cy="11.5" r="1"/><circle cx="18.6" cy="13.6" r="1"/>',
+    globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a15 15 0 0 1 0 18 15 15 0 0 1 0-18Z"/>',
+    mail: '<rect x="2.5" y="5" width="19" height="14" rx="2.4"/><path d="m3.6 7.2 8.4 6 8.4-6"/>',
+    chat: '<path d="M21 11.5a8 8 0 0 1-11.6 7.1L3 20.5l1.9-6.4A8 8 0 1 1 21 11.5Z"/>',
+    camera: '<path d="M3 8.5h3.2L7.7 6h8.6l1.5 2.5H21a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13.6" r="3.4"/>',
+    music: '<path d="M9 18V5.5l11-2V16"/><circle cx="6.4" cy="18" r="2.6"/><circle cx="17.4" cy="16" r="2.6"/>',
+    video: '<rect x="2.5" y="6" width="13" height="12" rx="2.4"/><path d="m15.5 11 6-3.5v9l-6-3.5z"/>',
+    images: '<rect x="3" y="4.5" width="18" height="15" rx="2.4"/><circle cx="8.6" cy="9.6" r="1.6"/><path d="m4 17 5-5 4.5 4.5L16 13l4 4"/>',
+    calendar: '<rect x="3" y="5" width="18" height="16" rx="2.4"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5.4l3.6 2"/>',
+    folder: '<path d="M3 7.5A2 2 0 0 1 5 5.5h4l2 2.5h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    file: '<path d="M13.5 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8.5z"/><path d="M13.5 3v5.5H19"/>',
+    download: '<path d="M12 3.5v11"/><path d="m7.5 10.5 4.5 4.5 4.5-4.5"/><path d="M4 19.5h16"/>',
+    upload: '<path d="M12 15.5v-11"/><path d="m7.5 8.5 4.5-4.5 4.5 4.5"/><path d="M4 19.5h16"/>',
+    trash: '<path d="M4.5 6.5h15"/><path d="M9 6.5V4.8A1.3 1.3 0 0 1 10.3 3.5h3.4A1.3 1.3 0 0 1 15 4.8v1.7"/><path d="m6.8 6.5.9 13.5a1.5 1.5 0 0 0 1.5 1.4h5.6a1.5 1.5 0 0 0 1.5-1.4l.9-13.5"/>',
+    share: '<circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><path d="m8.3 10.8 7.4-4M8.3 13.2l7.4 4"/>',
+    info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1"/>',
+    star: '<path d="m12 3.6 2.7 5.5 6 .9-4.35 4.25 1.03 6L12 17.42 6.62 20.25l1.03-6L3.3 10l6-.9z"/>',
+    heart: '<path d="M12 20s-7.5-4.6-7.5-9.6A4.4 4.4 0 0 1 12 7.6a4.4 4.4 0 0 1 7.5 2.8C19.5 15.4 12 20 12 20Z"/>',
+    lock: '<rect x="4.5" y="10.5" width="15" height="10" rx="2.4"/><path d="M8 10.5V7.8a4 4 0 0 1 8 0v2.7"/>',
+    cpu: '<rect x="6.5" y="6.5" width="11" height="11" rx="2"/><path d="M9.5 3v3.5M14.5 3v3.5M9.5 17.5V21M14.5 17.5V21M3 9.5h3.5M3 14.5h3.5M17.5 9.5H21M17.5 14.5H21"/>',
+    monitor: '<rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/>',
+    palette: '<path d="M12 3a9 9 0 0 0 0 18c1.2 0 1.8-.9 1.8-1.8 0-1.6 1-2.2 2.2-2.2H18a3 3 0 0 0 3-3C21 7.6 17 3 12 3Z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.6" cy="7.6" r="1"/><circle cx="15.2" cy="8.2" r="1"/>',
+    plus: '<path d="M12 5v14M5 12h14"/>',
+    x: '<path d="m6 6 12 12M18 6 6 18"/>',
+    chevronRight: '<path d="m9 5 7 7-7 7"/>',
+    chevronLeft: '<path d="m15 5-7 7 7 7"/>',
+    chevronDown: '<path d="m5 9 7 7 7-7"/>',
+    arrowRight: '<path d="M4 12h15"/><path d="m13 6 6 6-6 6"/>',
+    arrowLeft: '<path d="M20 12H5"/><path d="m11 6-6 6 6 6"/>',
+    play: '<path d="M7 4.8 19 12 7 19.2z"/>',
+    pause: '<rect x="7" y="5" width="3.6" height="14" rx="1.2"/><rect x="13.4" y="5" width="3.6" height="14" rx="1.2"/>',
+    skip: '<path d="M6 5 15 12 6 19z"/><path d="M18 5v14"/>',
+    radio: '<rect x="3" y="8" width="18" height="12" rx="2.4"/><circle cx="8" cy="14" r="2"/><path d="M14 11.5h4M14 15h4"/><path d="m8 8 9-4"/>',
+    layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+    timer: '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 9.5v4"/><path d="M9.5 2.5h5"/>',
+    zap: '<path d="M13 2 4.5 13.5H11l-1 8.5 9-11.5h-6.5z"/>',
+    sparkles: '<path d="m12 3 1.8 4.7 4.7 1.8-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M18.5 15.5 19.5 18l2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1z"/>',
+    shield: '<path d="M12 3 5 5.8v5.4c0 4.4 3 8.3 7 9.8 4-1.5 7-5.4 7-9.8V5.8z"/>',
+    phone: '<path d="M6.5 3.5h3l1.5 4-2 1.5a12 12 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.8 16.8 0 0 1 4.5 5.7 2 2 0 0 1 6.5 3.5Z"/>',
+    book: '<path d="M5 4h11a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M18 18v2H7"/>',
+    newspaper: '<rect x="3" y="5" width="18" height="15" rx="2"/><path d="M7 9h6M7 13h10M7 16h8"/>',
+    film: '<rect x="3" y="4.5" width="18" height="15" rx="2.4"/><path d="M8 4.5v15M16 4.5v15M3 9.5h5M16 9.5h5M3 14.5h5M16 14.5h5"/>',
+    headphones: '<path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="2.5" y="13.5" width="4.5" height="7" rx="2"/><rect x="17" y="13.5" width="4.5" height="7" rx="2"/>',
+    cloud: '<path d="M7 18.5a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18 10.6a4 4 0 0 1-.6 7.9z"/>',
+    grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.8"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.8"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.8"/>',
+    list: '<path d="M8 6h13M8 12h13M8 18h13M3.6 6h.01M3.6 12h.01M3.6 18h.01"/>',
+    eye: '<path d="M2 12s3.8-6.5 10-6.5S22 12 22 12s-3.8 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/>',
+    pencil: '<path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10z"/><path d="m14.5 6.5 3 3"/>',
+    refresh: '<path d="M20 11.5A8 8 0 1 0 18 17"/><path d="M20 5.5v6h-6"/>',
+    subtitle: '<rect x="2.5" y="5" width="19" height="14" rx="2.4"/><path d="M6.5 14.5h4M13 14.5h4.5M6.5 10.5h2"/>',
+    keyboard: '<rect x="2.5" y="6" width="19" height="12" rx="2.4"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M6 13.5h.01M18 13.5h.01M9 16.5h6"/>',
+    remote: '<rect x="7" y="2.5" width="10" height="19" rx="3"/><circle cx="12" cy="7" r="2"/><path d="M10 12h4M10 15h4M12 12v6"/>',
+    hdmi: '<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M7 9.5v5M10 9.5v5M13 9.5v5M16 9.5h2.5"/>',
+    pin: '<path d="M9 3h6l-1 6 4 3.5v1.5H6V12.5L10 9z"/><path d="M12 14v7"/>',
+    package: '<path d="M12 2.5 21 7v10l-9 4.5L3 17V7z"/><path d="M3 7l9 4.5L21 7"/><path d="M12 11.5v10"/>',
+    activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+    thermometer: '<path d="M14 13.8V5a2 2 0 0 0-4 0v8.8a4 4 0 1 0 4 0Z"/>',
+    umbrella: '<path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9Z"/><path d="M12 12v6a2.5 2.5 0 0 0 5 0"/>',
+    sunrise: '<path d="M12 3v5M4.9 9.9 8 11M19.1 9.9 16 11M2 18h20"/><path d="M8 18a4 4 0 0 1 8 0"/>',
+    key: '<circle cx="8" cy="12" r="4"/><path d="M12 12h9"/><path d="M17 12v3.5M20 12v2.5"/>',
+    accessibility: '<circle cx="12" cy="4.5" r="2"/><path d="M5 8.5h14"/><path d="M12 8.5v5"/><path d="m12 13.5-3 7M12 13.5l3 7"/>',
+    language: '<path d="M3 6h9M7.5 4v2c0 4.5-2 8-4.5 9.5"/><path d="M5 11c1.2 2.6 3.5 4.5 6 5.5"/><path d="m13 20 4-10 4 10M14.8 17h4.4"/>',
+    server: '<rect x="3" y="4" width="18" height="7" rx="2"/><rect x="3" y="13" width="18" height="7" rx="2"/><path d="M7 7.5h.01M7 16.5h.01"/>',
+    link: '<path d="M10 13.5a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1.5 1.5"/><path d="M14 10.5a4 4 0 0 0-5.7 0l-3 3A4 4 0 0 0 11 19.2l1.5-1.5"/>',
+    box: '<rect x="3.5" y="3.5" width="17" height="17" rx="2.4"/><path d="m3.5 8 8.5 5 8.5-5"/>',
+    disc: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.6"/>',
+    compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/>',
+    airplay: '<path d="M6 17H4.5A2.5 2.5 0 0 1 2 14.5v-7A2.5 2.5 0 0 1 4.5 5h15A2.5 2.5 0 0 1 22 7.5v7a2.5 2.5 0 0 1-2.5 2.5H18"/><path d="m12 15 4 5H8z"/>',
+    qr: '<rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.4"/><rect x="14" y="3.5" width="6.5" height="6.5" rx="1.4"/><rect x="3.5" y="14" width="6.5" height="6.5" rx="1.4"/><path d="M14 14h3v3h-3zM20 14h.01M14 20h3M20 20h.01"/>',
+    database: '<ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/>',
+    window: '<rect x="2.5" y="4" width="19" height="16" rx="2.4"/><path d="M2.5 9h19"/>',
+    check: '<path d="m4.5 12.5 5 5 10-11"/>',
+    cast2: '<path d="M3 17h18"/>'
+  };
+  L.icons = I;
+  L.icon = function (name, size) {
+    const body = I[name] || I.box;
+    const s = size ? ` style="width:${size}px;height:${size}px"` : '';
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"${s}>${body}</svg>`;
+  };
+
+  /* ---------- 2. Veri ---------- */
+  const T = {
+    red: 'linear-gradient(150deg,#ff6b6b,#d61f3c)',
+    orange: 'linear-gradient(150deg,#ffb457,#f2760c)',
+    amber: 'linear-gradient(150deg,#ffd166,#e8a013)',
+    lime: 'linear-gradient(150deg,#b6e36a,#5fa832)',
+    green: 'linear-gradient(150deg,#5ddb9c,#14916a)',
+    teal: 'linear-gradient(150deg,#5ee7d5,#0f9b8e)',
+    cyan: 'linear-gradient(150deg,#7ef0ff,#0a9fd6)',
+    blue: 'linear-gradient(150deg,#7cb8ff,#2563eb)',
+    indigo: 'linear-gradient(150deg,#9aa8ff,#4f46e5)',
+    violet: 'linear-gradient(150deg,#c4a6ff,#7c3aed)',
+    pink: 'linear-gradient(150deg,#ff9ec7,#d6336c)',
+    slate: 'linear-gradient(150deg,#9fb0d0,#3c4a66)',
+    dark: 'linear-gradient(150deg,#3a4664,#161c2b)'
+  };
+  L.tints = T;
+
+  L.APPS = [
+    { id: 'nova-tv', name: 'Nova TV', icon: 'play', tint: T.red, cat: 'Video', tag: 'YENİ' },
+    { id: 'filmler', name: 'Sinema', icon: 'film', tint: T.violet, cat: 'Video' },
+    { id: 'muzik', name: 'Müzik', icon: 'music', tint: T.pink, cat: 'Müzik' },
+    { id: 'foto', name: 'Fotoğraflar', icon: 'images', tint: T.green, cat: 'Medya' },
+    { id: 'videolar', name: 'Videolar', icon: 'video', tint: T.blue, cat: 'Medya' },
+    { id: 'oyunlar', name: 'Oyunlar', icon: 'gamepad', tint: T.indigo, cat: 'Oyun' },
+    { id: 'tarayici', name: 'Tarayıcı', icon: 'globe', tint: T.cyan, cat: 'İnternet' },
+    { id: 'haberler', name: 'Haberler', icon: 'newspaper', tint: T.slate, cat: 'Bilgi' },
+    { id: 'spor', name: 'Spor', icon: 'activity', tint: T.lime, cat: 'Bilgi' },
+    { id: 'hava', name: 'Hava Durumu', icon: 'thermometer', tint: T.teal, cat: 'Bilgi' },
+    { id: 'takvim', name: 'Takvim', icon: 'calendar', tint: T.orange, cat: 'Verimlilik' },
+    { id: 'saat', name: 'Saat', icon: 'clock', tint: T.dark, cat: 'Verimlilik' },
+    { id: 'mail', name: 'E-posta', icon: 'mail', tint: T.blue, cat: 'İletişim' },
+    { id: 'mesaj', name: 'Mesajlar', icon: 'chat', tint: T.amber, cat: 'İletişim' },
+    { id: 'telefon', name: 'Telefon', icon: 'phone', tint: T.green, cat: 'İletişim' },
+    { id: 'kamera', name: 'Kamera', icon: 'camera', tint: T.dark, cat: 'Medya' },
+    { id: 'podcast', name: 'Podcast', icon: 'radio', tint: T.violet, cat: 'Müzik' },
+    { id: 'kitap', name: 'Kitaplık', icon: 'book', tint: T.orange, cat: 'Medya' },
+    { id: 'notlar', name: 'Notlar', icon: 'file', tint: T.amber, cat: 'Verimlilik' },
+    { id: 'dosya', name: 'Dosyalar', icon: 'folder', tint: T.slate, cat: 'Verimlilik' },
+    { id: 'ayarlar', name: 'Ayarlar', icon: 'sliders', tint: T.dark, cat: 'Sistem' },
+    { id: 'magaza', name: 'Uygulama Mağazası', icon: 'package', tint: T.indigo, cat: 'Sistem' },
+    { id: 'kumanda', name: 'Kumanda', icon: 'remote', tint: T.pink, cat: 'Sistem' },
+    { id: 'ses', name: 'Ses ve Kulaklık', icon: 'headphones', tint: T.cyan, cat: 'Sistem' },
+    { id: 'tv-rehber', name: 'TV Rehberi', icon: 'tv', tint: T.red, cat: 'TV' },
+    { id: 'akilli-ev', name: 'Akıllı Ev', icon: 'zap', tint: T.amber, cat: 'Yaşam' },
+    { id: 'guvenlik', name: 'Güvenlik', icon: 'shield', tint: T.blue, cat: 'Sistem' },
+    { id: 'egzersiz', name: 'Fitness', icon: 'activity', tint: T.teal, cat: 'Yaşam' },
+    { id: 'yemek', name: 'Tarifler', icon: 'umbrella', tint: T.orange, cat: 'Yaşam' },
+    { id: 'sunucu', name: 'Sunucu', icon: 'server', tint: T.dark, cat: 'Verimlilik' },
+    { id: 'qr', name: 'QR Okuyucu', icon: 'qr', tint: T.pink, cat: 'Araçlar' },
+    { id: 'hdmi', name: 'HDMI Kaynakları', icon: 'hdmi', tint: T.slate, cat: 'TV' },
+    { id: 'temas', name: 'Temalar', icon: 'palette', tint: T.violet, cat: 'Sistem' },
+    { id: 'disk', name: 'Diskler', icon: 'disc', tint: T.cyan, cat: 'Verimlilik' }
+  ];
+  L.appById = (id) => L.APPS.find((a) => a.id === id);
+
+  /* ---------- Native (Android) kopru ---------- */
+  L.native = {
+    available: !!(window.NovaBridge && typeof window.NovaBridge.getInstalledApps === 'function'),
+    apps: [],
+    device: null
+  };
+
+  const TINT_KEYS = Object.keys(T);
+  L.tintFor = function (seed) {
+    let h = 0;
+    const s = String(seed || '');
+    for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+    return T[TINT_KEYS[h % TINT_KEYS.length]];
+  };
+
+  L.loadNativeApps = function () {
+    if (!L.native.available) return [];
+    try {
+      const raw = window.NovaBridge.getInstalledApps();
+      const list = JSON.parse(raw || '[]');
+      L.native.apps = (list || [])
+        .filter((a) => a && a.package && a.package !== 'com.nova.launcher')
+        .sort((a, b) => String(a.label || '').localeCompare(String(b.label || ''), 'tr'));
+    } catch (e) { L.native.apps = []; }
+    try { L.native.device = JSON.parse(window.NovaBridge.getDeviceInfo() || '{}'); } catch (e) {}
+    return L.native.apps;
+  };
+
+  L.launchNative = function (pkg) {
+    if (!L.native.available || !pkg) return false;
+    try { window.NovaBridge.launchApp(pkg); return true; } catch (e) { return false; }
+  };
+
+  L.CHANNELS = [
+    { id: 'c1', num: '1', name: 'Nova Haber', logo: 'NH', color: 'linear-gradient(145deg,#ff5f6d,#c9184a)', group: 'Haber' },
+    { id: 'c2', num: '2', name: 'Nova Spor', logo: 'NS', color: 'linear-gradient(145deg,#9ef01a,#38a169)', group: 'Spor' },
+    { id: 'c3', num: '3', name: 'Nova Belgesel', logo: 'NB', color: 'linear-gradient(145deg,#4cc9f0,#1d4e89)', group: 'Belgesel' },
+    { id: 'c4', num: '4', name: 'Nova Çocuk', logo: 'NÇ', color: 'linear-gradient(145deg,#ffd166,#ef8354)', group: 'Çocuk' },
+    { id: 'c5', num: '5', name: 'Nova Müzik', logo: 'NM', color: 'linear-gradient(145deg,#f72585,#7209b7)', group: 'Müzik' },
+    { id: 'c6', num: '6', name: 'Nova Kültür', logo: 'NK', color: 'linear-gradient(145deg,#b197fc,#5a189a)', group: 'Kültür' },
+    { id: 'c7', num: '7', name: 'Nova Yemek', logo: 'NY', color: 'linear-gradient(145deg,#ffb703,#fb8500)', group: 'Yaşam' },
+    { id: 'c8', num: '8', name: 'Nova Film', logo: 'NF', color: 'linear-gradient(145deg,#adb5bd,#495057)', group: 'Sinema' },
+    { id: 'c9', num: '9', name: 'Nova Bilim', logo: 'NB', color: 'linear-gradient(145deg,#06d6a0,#118ab2)', group: 'Belgesel' },
+    { id: 'c10', num: '10', name: 'Nova Ekonomi', logo: 'NE', color: 'linear-gradient(145deg,#80ed99,#38a3a5)', group: 'Ekonomi' }
+  ];
+  L.channelById = (id) => L.CHANNELS.find((c) => c.id === id);
+
+  L.WALLPAPERS = [
+    { id: 'aurora', name: 'Aurora', h: 190, s: 90, l: 60 },
+    { id: 'ember', name: 'Ember', h: 22, s: 92, l: 60 },
+    { id: 'violet', name: 'Violet', h: 272, s: 84, l: 66 },
+    { id: 'jade', name: 'Jade', h: 158, s: 72, l: 54 },
+    { id: 'rose', name: 'Rose', h: 338, s: 86, l: 64 },
+    { id: 'sunset', name: 'Sunset', h: 42, s: 95, l: 62 },
+    { id: 'ice', name: 'Ice', h: 205, s: 88, l: 64 },
+    { id: 'graphite', name: 'Graphite', h: 218, s: 16, l: 62 }
+  ];
+
+  L.PROFILES = [
+    { id: 'p1', name: 'Ev', accent: 190, initials: 'EV', color: 'linear-gradient(145deg,#7ef0ff,#0a9fd6)' },
+    { id: 'p2', name: 'Misafir', accent: 42, initials: 'MG', color: 'linear-gradient(145deg,#ffd166,#f2760c)' },
+    { id: 'p3', name: 'Çocuk', accent: 318, initials: 'ÇK', color: 'linear-gradient(145deg,#ff9ec7,#d6336c)' }
+  ];
+
+  /* ---------- 3. Durum ---------- */
+  const KEY = 'nova.launcher.v1';
+
+  function defaults() {
+    return {
+      profile: 'p1',
+      accent: 190,
+      accentSat: 92,
+      accentLight: 62,
+      wallpaper: 'aurora',
+      theme: 'dark',
+      textSize: 'normal',
+      contrast: 'normal',
+      motion: 'full',
+      brightness: 80,
+      volume: 40,
+      muted: false,
+      wifi: true,
+      bt: false,
+      hotspot: false,
+      dnd: false,
+      nightLight: false,
+      performance: true,
+      audioOnly: false,
+      dataSaver: false,
+      cast: false,
+      hdmi: 'HDMI 1',
+      pictureMode: 'standart',
+      output: 'TVhoparlör',
+      displaySize: 'standart',
+      captions: false,
+      rows: null, // aşağıda kurulur
+      favorites: [],
+      notifications: [],
+      installed: []
+    };
+  }
+
+  function defaultRows() {
+    const row = (id, title, items) => ({ id, title, items });
+    return [
+      row('r-widgets', 'Öne Çıkanlar', [
+        { type: 'widget', id: 'clock' },
+        { type: 'widget', id: 'weather' },
+        { type: 'widget', id: 'nowplaying' },
+        { type: 'widget', id: 'photos' }
+      ]),
+      row('r-apps', 'Uygulamalar', [
+        { type: 'app', id: 'nova-tv' }, { type: 'app', id: 'filmler' }, { type: 'app', id: 'muzik' },
+        { type: 'app', id: 'foto' }, { type: 'app', id: 'videolar' }, { type: 'app', id: 'oyunlar' },
+        { type: 'app', id: 'tarayici' }, { type: 'app', id: 'haberler' }, { type: 'app', id: 'spor' },
+        { type: 'app', id: 'takvim' }, { type: 'app', id: 'mail' }, { type: 'app', id: 'mesaj' }
+      ]),
+      row('r-live', 'Canlı Yayın', [
+        { type: 'channel', id: 'c1' }, { type: 'channel', id: 'c2' }, { type: 'channel', id: 'c3' },
+        { type: 'channel', id: 'c5' }, { type: 'channel', id: 'c6' }, { type: 'channel', id: 'c8' }
+      ]),
+      row('r-more', 'Daha Fazla', [
+        { type: 'app', id: 'kamera' }, { type: 'app', id: 'kitap' }, { type: 'app', id: 'notlar' },
+        { type: 'app', id: 'dosya' }, { type: 'app', id: 'kumanda' }, { type: 'app', id: 'ayarlar' },
+        { type: 'app', id: 'temalar' }, { type: 'app', id: 'magaza' }
+      ])
+    ];
+  }
+
+  L.state = load();
+
+  function load() {
+    const d = defaults();
+    d.rows = defaultRows();
+    try {
+      const raw = localStorage.getItem(KEY);
+      if (!raw) return d;
+      const s = JSON.parse(raw);
+      const merged = Object.assign(d, s);
+      if (!Array.isArray(merged.rows) || !merged.rows.length) merged.rows = defaultRows();
+      return merged;
+    } catch (e) {
+      return d;
+    }
+  }
+
+  let saveTimer = null;
+  L.save = function () {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => {
+      try { localStorage.setItem(KEY, JSON.stringify(L.state)); } catch (e) { /* kota dolu olabilir */ }
+    }, 220);
+  };
+  L.resetState = function () {
+    localStorage.removeItem(KEY);
+    L.state = defaults();
+    L.state.rows = defaultRows();
+    L.save();
+  };
+
+  /* ---------- 4. Yardımcılar ---------- */
+  const $ = (sel, root) => (root || document).querySelector(sel);
+  const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
+  L.$ = $; L.$$ = $$;
+
+  L.esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  L.clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  const DAYS = ['Pazar', 'Pazartesi', 'Salı', 'Çarşamba', 'Perşembe', 'Cuma', 'Cumartesi'];
+  const MONTHS = ['Ocak', 'Şubat', 'Mart', 'Nisan', 'Mayıs', 'Haziran', 'Temmuz', 'Ağustos', 'Eylül', 'Ekim', 'Kasım', 'Aralık'];
+  L.DAYS = DAYS; L.MONTHS = MONTHS;
+
+  L.pad2 = (n) => String(n).padStart(2, '0');
+
+  /* ---------- 5. Odak motoru ---------- */
+  const F = {
+    current: null,
+    scope: null,
+    stack: [], // açılan katmanlar
+
+    visible(el) {
+      if (!el || !el.isConnected) return false;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2 || r.height < 2) return false;
+      const cs = getComputedStyle(el);
+      if (cs.visibility === 'hidden' || cs.display === 'none' || cs.opacity === '0') return false;
+      return true;
+    },
+
+    scopeRoot() {
+      if (this.stack.length) return this.stack[this.stack.length - 1];
+      return document;
+    },
+
+    items() {
+      const root = this.scopeRoot();
+      return $$('[data-focusable]', root).filter((el) => this.visible(el));
+    },
+
+    set(el, opts) {
+      opts = opts || {};
+      if (!el) return;
+      if (this.current && this.current !== el) this.current.classList.remove('is-focused');
+      this.current = el;
+      el.classList.add('is-focused');
+      if (opts.scroll !== false) {
+        try {
+          el.scrollIntoView({ block: 'nearest', inline: 'center', behavior: opts.instant ? 'auto' : 'smooth' });
+        } catch (e) { /* yok say */ }
+      }
+      this.paint(el);
+      L.updateInfo(el);
+    },
+
+    paint(el) {
+      const halo = $('#halo');
+      if (!halo || !el) return;
+      const r = el.getBoundingClientRect();
+      if (r.width < 2) { halo.classList.remove('on'); return; }
+      const size = Math.max(r.width, r.height) * 1.85;
+      halo.style.width = size + 'px';
+      halo.style.height = size + 'px';
+      halo.style.transform = `translate3d(${r.left + r.width / 2 - size / 2}px, ${r.top + r.height / 2 - size / 2}px, 0)`;
+      halo.classList.add('on');
+    },
+
+    move(dir) {
+      const list = this.items();
+      if (!list.length) return;
+      const cur = this.current && list.includes(this.current) ? this.current : null;
+      if (!cur) { this.set(list[0]); return; }
+      const cr = cur.getBoundingClientRect();
+      const ccx = cr.left + cr.width / 2, ccy = cr.top + cr.height / 2;
+      let best = null, bestScore = Infinity;
+      for (const el of list) {
+        if (el === cur) continue;
+        const r = el.getBoundingClientRect();
+        const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        let score = null;
+        if (dir === 'right') { if (cx <= ccx + 4) continue; score = (cx - ccx) + Math.abs(cy - ccy) * 2.2; }
+        else if (dir === 'left') { if (cx >= ccx - 4) continue; score = (ccx - cx) + Math.abs(cy - ccy) * 2.2; }
+        else if (dir === 'down') { if (cy <= ccy + 4) continue; score = (cy - ccy) * 1.25 + Math.abs(cx - ccx) * 1.5; }
+        else if (dir === 'up') { if (cy >= ccy - 4) continue; score = (ccy - cy) * 1.25 + Math.abs(cx - ccx) * 1.5; }
+        if (score === null) continue;
+        if (score < bestScore) { bestScore = score; best = el; }
+      }
+      if (best) this.set(best);
+    },
+
+    activate(el) {
+      if (!el) return;
+      if (el.tagName === 'INPUT' || el.tagName === 'TEXTAREA') { el.focus(); return; }
+      el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+    }
+  };
+  L.Focus = F;
+
+  /* ---------- 6. Katman yönetimi ---------- */
+  const Layers = {
+    stack: [],
+    open(id, opts) {
+      opts = opts || {};
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!this.stack.includes(id)) {
+        this.stack.push(id);
+        F.stack.push(el);
+      }
+      el.classList.add('open', 'anim-in');
+      el.classList.remove('anim-in');
+      void el.offsetWidth;
+      el.classList.add('anim-in');
+      document.body.dataset.layer = id;
+      if (opts.onOpen) opts.onOpen();
+      const first = F.items()[0];
+      if (first) setTimeout(() => F.set(first, { instant: true }), 30);
+    },
+    close(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.remove('open', 'anim-in');
+      const i = this.stack.indexOf(id);
+      if (i > -1) this.stack.splice(i, 1);
+      const fi = F.stack.findIndex((x) => x.id === id);
+      if (fi > -1) F.stack.splice(fi, 1);
+      document.body.dataset.layer = this.stack[this.stack.length - 1] || '';
+      if (F.stack.length) {
+        const first = F.items()[0];
+        if (first) F.set(first, { instant: true });
+      } else if (L.restoreFocus) {
+        const t = L.restoreFocus; L.restoreFocus = null;
+        if (t.isConnected) F.set(t);
+        else F.set($$('#rows [data-focusable]')[0]);
+      }
+    },
+    closeTop() {
+      const id = this.stack[this.stack.length - 1];
+      if (!id) return false;
+      this.close(id);
+      return true;
+    },
+    top() { return this.stack[this.stack.length - 1] || null; }
+  };
+  L.Layers = Layers;
+
+  /* ---------- 7. Tema uygulama ---------- */
+  L.applyTheme = function () {
+    const s = L.state;
+    const root = document.documentElement;
+    const wall = L.WALLPAPERS.find((w) => w.id === s.wallpaper) || L.WALLPAPERS[0];
+    const prof = L.PROFILES.find((p) => p.id === s.profile) || L.PROFILES[0];
+    const h = s.accent !== undefined ? s.accent : wall.h;
+    root.style.setProperty('--accent-h', h);
+    root.style.setProperty('--accent-s', (s.accentSat || wall.s) + '%');
+    root.style.setProperty('--accent-l', (s.accentLight || wall.l) + '%');
+    root.dataset.theme = s.theme;
+    root.dataset.contrast = s.contrast;
+    root.dataset.motion = s.motion === 'reduced' ? 'reduced' : 'full';
+    root.dataset.text = s.textSize;
+    $('#nightFilter').classList.toggle('on', !!s.nightLight);
+    const dim = (100 - s.brightness) / 100;
+    $('#dimmer').style.opacity = dim * 0.72;
+    root.style.setProperty('--accent', `hsl(${h} ${s.accentSat || wall.s}% ${s.accentLight || wall.l}%)`);
+    L.updateClock();
+  };
+
+  /* ---------- 8. Saat ---------- */
+  L.updateClock = function () {
+    const d = new Date();
+    const hh = L.pad2(d.getHours()), mm = L.pad2(d.getMinutes());
+    const t = $('#clockTime'); if (t) t.textContent = `${hh}:${mm}`;
+    const dt = $('#clockDate'); if (dt) dt.textContent = `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+    const ss = $('#ssClock'); if (ss) ss.textContent = `${hh}:${mm}`;
+    const su = $('#ssSub'); if (su) su.textContent = `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+    const ln = $('#liveNowTime'); if (ln) ln.textContent = `${hh}:${mm}`;
+  };
+
+  /* ---------- 9. Render: satırlar ---------- */
+  function appCard(app, extra) {
+    const isFav = L.state.favorites.includes(app.id);
+    return `<button class="card" data-focusable data-type="app" data-id="${app.id}"
+      style="--tile-bg:${app.tint}"
+      data-title="${L.esc(app.name)}" data-sub="${L.esc(app.cat)}${isFav ? ' · Favori' : ''}">
+      <span class="tile">${L.icon(app.icon)}</span>
+      ${app.tag ? `<span class="tag ${app.tag === 'CANLI' ? 'live' : 'new'}">${app.tag}</span>` : ''}
+      <span class="label">${L.esc(app.name)}</span>
+    </button>`;
+  }
+
+  function channelCard(ch) {
+    return `<button class="card" data-focusable data-type="channel" data-id="${ch.id}"
+      style="--tile-bg:${ch.color}"
+      data-title="${L.esc(ch.name)}" data-sub="Kanal ${ch.num} · ${L.esc(ch.group)}">
+      <span class="tile" style="font-weight:800;font-size:1.1rem;color:#08131c">${ch.logo}</span>
+      <span class="tag live">CANLI</span>
+      <span class="label">${L.esc(ch.name)}</span>
+    </button>`;
+  }
+
+  function widgetCard(kind) {
+    const inner = {
+      clock: `<div class="w-clock"><div class="t" data-w-clock>--:--</div><div class="d" data-w-date>—</div></div>`,
+      weather: `<div class="w-weather"><div class="deg">14°</div><div class="info"><b>İstanbul</b><span>Parçalı bulutlu · H:16° L:9°</span></div></div>`,
+      nowplaying: `<div class="w-now"><div class="art">${L.icon('play')}</div><div><b>Yayın devam ediyor</b><span>Gece Haberleri · Bölüm 12</span></div></div>`,
+      photos: `<div class="w-photos"><i></i><i></i><i></i><i></i><i></i><i></i></div>`,
+      calendar: `<div class="w-cal"><div class="ev"><i></i>09:30 · Ekip toplantısı</div><div class="ev"><i style="background:#f72585"></i>13:00 · Akşam yemeği</div><div class="ev"><i style="background:#4cc9f0"></i>19:45 · Film gecesi</div></div>`
+    }[kind] || '';
+    const titles = {
+      clock: ['Saat', 'Canlı saat ve tarih'], weather: ['Hava Durumu', 'İstanbul · parçalı bulutlu'],
+      nowplaying: ['Şimdi Oynatılıyor', 'Gece Haberleri · Bölüm 12'], photos: ['Anılar', 'Son fotoğraflar'],
+      calendar: ['Takvim', 'Bugünün programı']
+    };
+    const t = titles[kind] || ['Pano', ''];
+    const wide = kind === 'clock' || kind === 'weather' || kind === 'nowplaying' || kind === 'calendar' || kind === 'photos';
+    return `<button class="card ${wide ? 'wide' : ''}" data-focusable data-type="widget" data-id="${kind}"
+      data-title="${L.esc(t[0])}" data-sub="${L.esc(t[1])}">
+      <span class="tile" style="background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.05));border-color:rgba(255,255,255,.14)">${inner}</span>
+      <span class="label">${L.esc(t[0])}</span>
+    </button>`;
+  }
+
+  L.renderRows = function () {
+    const host = $('#rows');
+    if (!host) return;
+    const rows = L.state.rows;
+    host.innerHTML = rows.map((row) => {
+      const cards = row.items.map((it) => {
+        if (it.type === 'app') {
+          const app = L.appById(it.id);
+          if (!app) return '';
+          return appCard(app);
+        }
+        if (it.type === 'channel') {
+          const ch = L.channelById(it.id);
+          return ch ? channelCard(ch) : '';
+        }
+        if (it.type === 'widget') return widgetCard(it.id);
+        return '';
+      }).join('');
+      return `<div class="row" data-row="${row.id}">
+        <div class="row-head"><span>${L.esc(row.title)}</span><span class="count">${row.items.length}</span><span class="rule"></span></div>
+        <div class="row-scroller">${cards}</div>
+      </div>`;
+    }).join('');
+
+    // widget içeriklerini tazele
+    const cw = $('[data-w-clock]');
+    if (cw) { const d = new Date(); cw.textContent = `${L.pad2(d.getHours())}:${L.pad2(d.getMinutes())}`; }
+    const cd = $('[data-w-date]');
+    if (cd) { const d = new Date(); cd.textContent = `${DAYS[d.getDay()]}, ${d.getDate()} ${MONTHS[d.getMonth()]}`; }
+  };
+
+  L.updateInfo = function (el) {
+    const t = el ? el.dataset.title : '';
+    const s = el ? el.dataset.sub : '';
+    const info = $('#infoTitle');
+    if (info) info.textContent = t || 'Ana ekran';
+    const extra = $('#infoExtra');
+    if (extra) extra.textContent = s ? '— ' + s : '';
+  };
+
+  /* ---------- 10. Bildirimler ---------- */
+  L.notif = function (n) {
+    const list = L.state.notifications;
+    list.unshift(Object.assign({ id: 'n' + Date.now() + Math.random().toString(16).slice(2, 6), ts: Date.now() }, n));
+    L.state.notifications = list.slice(0, 24);
+    L.save();
+    L.renderNotifs();
+    L.updateNotifBadge();
+    L.headsUp(n);
+  };
+
+  L.updateNotifBadge = function () {
+    const b = $('#notifCount');
+    if (!b) return;
+    const n = L.state.notifications.length;
+    b.textContent = n;
+    b.classList.toggle('hidden', n === 0);
+    const sub = $('#notifSub');
+    if (sub) sub.textContent = `${n} bildirim`;
+  };
+
+  L.renderNotifs = function () {
+    const list = L.state.notifications;
+    const html = list.length
+      ? list.map((n) => `<div class="notif" data-notif="${n.id}">
+          <div class="ic">${L.icon(n.icon || 'bell')}</div>
+          <div style="flex:1;min-width:0">
+            <b>${L.esc(n.title)}</b>
+            <p>${L.esc(n.body)}</p>
+            <div class="act">
+              <button class="chip" data-notif-act="open">Aç</button>
+              <button class="chip" data-notif-act="snooze">Ertele</button>
+              <button class="chip" data-notif-act="dismiss">Kapat</button>
+            </div>
+          </div>
+        </div>`).join('')
+      : `<div style="text-align:center;color:var(--text-3);font-size:12.5px;padding:26px 0">Bildirim yok 🎉</div>`;
+    const l = $('#notifList'); if (l) l.innerHTML = html;
+    const q = $('#qsNotifs'); if (q) q.innerHTML = list.slice(0, 3).map((n) => `<div class="list-item">${L.icon(n.icon || 'bell')}<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${L.esc(n.title)}</span></div>`).join('') || '<div style="color:var(--text-3);font-size:12px">Bildirim yok</div>';
+  };
+
+  L.headsUp = function (n) {
+    const host = $('#headsUpHost');
+    if (!host) return;
+    const el = document.createElement('div');
+    el.className = 'heads-up';
+    el.innerHTML = `<div style="display:flex;gap:11px;align-items:flex-start">
+        <div class="ic" style="width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--accent-soft);flex:none">${L.icon(n.icon || 'bell')}</div>
+        <div style="min-width:0"><b style="font-size:13px">${L.esc(n.title)}</b><p style="margin:3px 0 0;font-size:11.5px;color:var(--text-3)">${L.esc(n.body)}</p></div>
+      </div>`;
+    host.appendChild(el);
+    setTimeout(() => { el.style.transition = 'opacity .3s, transform .3s'; el.style.opacity = '0'; el.style.transform = 'translateY(-12px)'; }, 4200);
+    setTimeout(() => el.remove(), 4600);
+  };
+
+  /* ---------- 11. Toast ---------- */
+  L.toast = function (msg, icon) {
+    const wrap = $('#toastWrap');
+    if (!wrap) return;
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.innerHTML = `${L.icon(icon || 'check') || ''}<span>${L.esc(msg)}</span>`;
+    if (!icon) el.querySelector('svg')?.remove();
+    wrap.appendChild(el);
+    setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 260); }, 2400);
+  };
+
+  /* ---------- 12. Uygulama başlatma ---------- */
+  L.rerenderRows = function () {
+    const cur = L.Focus.current;
+    const key = cur && cur.closest && cur.closest('.card') ? (cur.closest('.card').dataset.type + ':' + cur.closest('.card').dataset.id) : null;
+    L.renderRows();
+    if (key) {
+      const el = document.querySelector('#rows .card[data-type="' + key.split(':')[0] + '"][data-id="' + key.split(':')[1] + '"]');
+      if (el) L.Focus.set(el, { instant: true });
+    }
+  };
+
+  L.launch = function (app, opts) {
+    opts = opts || {};
+    if (app.id === 'ayarlar') { L.openSettings('display'); return; }
+    if (app.id === 'kumanda') { L.openModal('remoteModal'); return; }
+    if (app.id === 'qr') { L.openModal('qrModal'); return; }
+    if (app.id === 'hdmi') { L.openModal('quickSettings'); return; }
+    if (app.id === 'temalar') { L.openSettings('appearance'); return; }
+    if (app.id === 'tv-rehber') { L.openModal('liveTv'); return; }
+    L.launching = { id: app.id, name: app.name, icon: app.icon, tint: app.tint, t: Date.now() };
+    L.toast(`${app.name} açılıyor…`, app.icon);
+    L.rerenderRows();
+    setTimeout(() => {
+      L.notif({ title: app.name, body: 'Uygulama başlatıldı ve ön planda.', icon: app.icon || 'window' });
+    }, 900);
+  };
+
+  /* ---------- 13. Global olaylar ---------- */
+  function bindGlobal() {
+    document.addEventListener('click', (e) => {
+      const close = e.target.closest('[data-close]');
+      if (close) {
+        const layer = close.closest('.layer');
+        if (layer) L.Layers.close(layer.id);
+        return;
+      }
+      const card = e.target.closest('.card');
+      if (card) {
+        const type = card.dataset.type, id = card.dataset.id;
+        if (type === 'app') { const a = L.appById(id); if (a) L.launch(a); }
+        else if (type === 'channel') { L.openLiveTV(id); }
+        else if (type === 'widget') { L.widgetAction(id); }
+        else if (type === 'native-app') { L.Layers.close('appDrawer'); L.launchNative(id); }
+        return;
+      }
+      const act = e.target.closest('[data-action]');
+      if (act) { L.action(act.dataset.action, act); return; }
+      const fav = e.target.closest('[data-fav]');
+      if (fav) { L.toggleFav(fav.dataset.fav); return; }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      const inField = /^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '');
+      const k = e.key;
+
+      const ae = document.activeElement;
+      const inLayerField = inField && ae && ae.closest && ae.closest('.layer');
+      if (k === 'Escape') {
+        if (inLayerField) { L.Layers.closeTop(); ae.blur(); e.preventDefault(); return; }
+        if (inField) { ae.blur(); e.preventDefault(); return; }
+        if (L.Layers.closeTop()) e.preventDefault();
+        return;
+      }
+      if (k === 'Backspace' && !inField) {
+        if (L.Layers.closeTop()) e.preventDefault();
+        return;
+      }
+      if (inField) return;
+
+      switch (k) {
+        case 'ArrowRight': case 'ArrowDown': case 'ArrowLeft': case 'ArrowUp':
+          F.move(k.replace('Arrow', '').toLowerCase()); e.preventDefault(); break;
+        case 'Enter': case ' ': case 'NumpadEnter':
+          F.activate(F.current); e.preventDefault(); break;
+        case 'Home': case 'MediaHome':
+          L.closeAllLayers(); F.set($$('#rows [data-focusable]')[0]); e.preventDefault(); break;
+        case 'Menu': L.openModal('appDrawer'); e.preventDefault(); break;
+        case 'MediaPlayPause': L.action('pip-toggle'); e.preventDefault(); break;
+        case 'MediaTrackNext': L.action('channel-next'); e.preventDefault(); break;
+        case 'MediaTrackPrevious': L.action('channel-prev'); e.preventDefault(); break;
+        case 'F1': L.action('toggle-hud'); e.preventDefault(); break;
+        case 'F2': L.action('edit-mode'); e.preventDefault(); break;
+        case 'F3': L.action('screensaver'); e.preventDefault(); break;
+        case '/': case 'k': L.openModal('searchModal'); e.preventDefault(); break;
+        case 'm': L.action('mute'); e.preventDefault(); break;
+        case 'n': L.action('night-light'); e.preventDefault(); break;
+        case 'q': L.openModal('qrModal'); e.preventDefault(); break;
+      }
+    });
+
+    window.addEventListener('resize', () => { if (F.current) F.paint(F.current); });
+  }
+
+  L.closeAllLayers = function () {
+    L.Layers.stack.slice().forEach((id) => L.Layers.close(id));
+  };
+
+  /* ---------- 14. Başlat ---------- */
+  L.boot = function () {
+    L.applyTheme();
+    L.renderRows();
+    if (L.native.available) L.loadNativeApps();
+    L.renderNotifs();
+    L.updateNotifBadge();
+    bindGlobal();
+    setInterval(L.updateClock, 1000);
+    // ilk odak
+    setTimeout(() => {
+      const first = $('#rows .card[data-focusable]');
+      if (first) F.set(first, { instant: true });
+    }, 120);
+    document.addEventListener('DOMContentLoaded', () => {
+      const f = $('#rows .card[data-focusable]');
+      if (f && !F.current) F.set(f, { instant: true });
+    });
+  };
+
+  /* ---------- Android kabuk entegrasyonu ---------- */
+  window.__novaKey = function (name) {
+    try {
+      const ev = new KeyboardEvent('keydown', { key: name, code: name, bubbles: true, cancelable: true });
+      document.dispatchEvent(ev);
+    } catch (e) { /* yoksay */ }
+  };
+
+  window.__novaBack = function () {
+    if (L.Layers.stack.length) { L.Layers.closeTop(); return 'closed'; }
+    return 'exit';
+  };
+
+  window.__novaReady = function () {
+    if (!L.native.available) return;
+    L.loadNativeApps();
+    const c = $('#appCount');
+    if (c && L.native.apps.length) c.textContent = L.native.apps.length + ' cihaz uygulaması';
+    if (document.getElementById('appDrawer').classList.contains('open')) L.renderApps();
+  };
+
+  window.addEventListener('DOMContentLoaded', L.boot);
+})();
+</script>
+<script>
+/* ==========================================================================
+   NOVA LAUNCHER — Özellikler
+   Canlı TV/EPG · Arama · Ses · Ayarlar · Hızlı ayarlar · PiP · QR · Kumanda
+   ========================================================================== */
+(function () {
+  'use strict';
+  const L = window.L;
+  const $ = L.$, $$ = L.$$;
+
+  /* ---------- Statik ikon boyama ---------- */
+  L.paintStaticIcons = function () {
+    const map = [
+      ['.mic-icon', 'mic'], ['.net-icon', 'wifi'], ['.bell-icon', 'bell'],
+      ['.weather-icon', 'cloud'], ['.search-ico', 'search'], ['.vol-ico', 'volume'],
+      ['.sun-ico', 'sun']
+    ];
+    map.forEach(([sel, ic]) => $$(sel).forEach((el) => { el.innerHTML = L.icon(ic); }));
+    const prof = $('#btnProfile'); if (prof) prof.innerHTML = L.icon('user');
+    const allApps = $('#btnAllApps'); if (allApps) allApps.innerHTML = L.icon('grid');
+    const set = $('#btnSettings'); if (set) set.innerHTML = L.icon('sliders');
+    const pw = $('#btnPower'); if (pw) pw.innerHTML = L.icon('power');
+    const mic = $('#btnMic'); if (mic) mic.classList.toggle('on', false);
+    $$('[data-close].btn.icon').forEach((el) => { if (!el.querySelector('svg')) el.innerHTML = L.icon('x'); });
+  };
+
+  /* ---------- Modal açma ---------- */
+  L.openModal = function (id) {
+    L.restoreFocus = L.Focus.current;
+    if (id === 'liveTv') { L.renderEPG(); }
+    if (id === 'appDrawer') { L.renderApps(); }
+    if (id === 'searchModal') {
+      const inp = $('#globalSearchInput');
+      if (inp) { inp.value = ''; L.renderSearch(''); }
+    }
+    if (id === 'qrModal') { L.renderQR(); }
+    if (id === 'profileModal') { L.renderProfiles(); }
+    if (id === 'powerModal') { L.renderPowerMenu(); }
+    if (id === 'remoteModal') { L.renderRemote(); }
+    if (id === 'quickSettings') { L.renderQS(); }
+    if (id === 'notifDrawer') { L.renderNotifs(); }
+    if (id === 'installModal') { L.renderApkInstaller(); }
+    L.Layers.open(id);
+    if (id === 'liveTv') { L.startBroadcast(); }
+  };
+
+  /* ---------- Canlı TV & EPG ---------- */
+  const PROGS = {
+    Haber: ['Günaydın Nova', 'Sabah Masası', 'Öğle Haberleri', 'Gündem', 'Akşam Haberleri', 'Gece Haberleri', 'Spor Özeti'],
+    Spor: ['Spor Sabahı', 'Maç Önü', 'Canlı Maç', 'Maç Sonucu', 'Transfer Günlüğü', 'Spor Gece', 'Stüdyo'],
+    Belgesel: ['Doğa', 'Bilim', 'Tarih', 'Doğa', 'Uzay', 'Hayvanlar', 'Belgesel'],
+    Çocuk: ['Animasyon', 'Masal', 'Çizgi', 'Hikaye', 'Şarkı', 'Bulmaca', 'Gece'],
+    Müzik: ['Pop Hits', 'Rock Klasikleri', 'Türk Müziği', 'Elektro', 'Jazz', 'Hip-Hop', 'Top Hits'],
+    Kültür: ['Edebiyat', 'Sinema', 'Tiyatro', 'Sanat', 'Mimari', 'Tarih', 'Söyleşi'],
+    Yaşam: ['Mutfak', 'Tarif', 'Gezi', 'Bahçe', 'Sağlık', 'Hayat', 'Yemek'],
+    Sinema: ['Klasik Film', 'Yeni Film', 'Komedi', 'Aksiyon', 'Dram', 'Animasyon', 'Gece Seansı'],
+    Ekonomi: ['Borsa', 'Ekonomi', 'Girişim', 'Dünya', 'Piyasa', 'Röportaj', 'Özet']
+  };
+
+  function buildEpg(chIdx) {
+    const ch = L.CHANNELS[chIdx];
+    const pool = PROGS[ch.group] || PROGS.Haber;
+    const now = new Date();
+    const start = new Date(now.getTime() - 2 * 3600 * 1000);
+    start.setMinutes(0, 0, 0);
+    const slots = [];
+    let cur = new Date(start);
+    let i = (Math.floor(start.getTime() / 1800000)) % pool.length;
+    const durations = [45, 60, 90, 30, 60, 45, 120];
+    while (cur.getTime() < now.getTime() + 7 * 3600 * 1000) {
+      const dur = durations[i % durations.length];
+      const end = new Date(cur.getTime() + dur * 60000);
+      slots.push({
+        title: pool[i % pool.length],
+        start: new Date(cur),
+        end,
+        desc: ch.group + ' yayını · ' + dur + ' dk'
+      });
+      i++;
+      cur = end;
+    }
+    return slots;
+  }
+
+  L.currentProgram = function (chIdx) {
+    const slots = buildEpg(chIdx);
+    const now = Date.now();
+    return slots.find((s) => s.start.getTime() <= now && s.end.getTime() > now) || slots[0];
+  };
+
+  let liveChannelIndex = 0;
+
+  L.openLiveTV = function (channelId) {
+    const idx = L.CHANNELS.findIndex((c) => c.id === channelId);
+    if (idx > -1) liveChannelIndex = idx;
+    L.openModal('liveTv');
+  };
+
+  L.renderEPG = function () {
+    const list = $('#epgList');
+    if (!list) return;
+    const ch = L.CHANNELS[liveChannelIndex];
+    $('#liveChannel').textContent = ch.name;
+    $('#liveChCount').textContent = L.CHANNELS.length + ' kanal';
+    const prog = L.currentProgram(liveChannelIndex);
+    $('#liveProgram').textContent = `${prog.title} · ${prog.desc}`;
+    const nowEl = $('#liveNow');
+    if (nowEl) nowEl.textContent = `Şimdi: ${prog.title} · Bölüm ${(prog.start.getHours() + 1) % 24}`;
+
+    const now = Date.now();
+    list.innerHTML = buildEpg(liveChannelIndex).map((s) => {
+      const isNow = s.start.getTime() <= now && s.end.getTime() > now;
+      const total = s.end - s.start;
+      const pct = isNow ? ((now - s.start.getTime()) / total) * 100 : 0;
+      return `<div class="epg-item ${isNow ? 'now' : ''}" data-focusable data-title="${L.esc(s.title)}" data-sub="${L.esc(s.desc)}">
+        <div class="time">${L.pad2(s.start.getHours())}:${L.pad2(s.start.getMinutes())}</div>
+        <div>
+          <div class="t">${L.esc(s.title)}</div>
+          <div class="d">${L.esc(s.desc)}</div>
+          ${isNow ? `<div class="bar" style="width:${Math.max(8, pct)}%"></div>` : ''}
+        </div>
+      </div>`;
+    }).join('');
+
+    // kanal listesi (alternatif sekme)
+    L.renderChannelList();
+  };
+
+  L.renderChannelList = function () {
+    const host = $('#epgList');
+    if (!host) return;
+    const toggle = $('#liveEpgToggle');
+    if (toggle && toggle.dataset.mode === 'channels') {
+      host.innerHTML = `<div class="channel-list">${L.CHANNELS.map((c, i) => {
+        const p = L.currentProgram(i);
+        return `<div class="ch-item" data-focusable data-ch="${c.id}" data-title="${L.esc(c.name)}" data-sub="${L.esc(p.title)}">
+          <span class="ch-num">${c.num}</span>
+          <span class="ch-logo" style="background:${c.color}">${c.logo}</span>
+          <span class="meta"><b>${L.esc(c.name)}</b><span>${L.esc(p.title)}</span></span>
+        </div>`;
+      }).join('')}</div>`;
+      return;
+    }
+    const items = $$('.ch-item', host);
+    items.forEach((el) => el.addEventListener('click', () => {
+      liveChannelIndex = L.CHANNELS.findIndex((c) => c.id === el.dataset.ch);
+      L.renderEPG();
+    }));
+  };
+
+  /* ---------- Yayın çizimi (canvas) ---------- */
+  let rafId = null, rafTs = 0;
+
+  function drawBroadcast(ctx, w, h, ch, ts) {
+    const t = ts / 1000;
+    ctx.clearRect(0, 0, w, h);
+    // arka plan
+    const g = ctx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, 'rgba(9,12,22,1)');
+    g.addColorStop(1, 'rgba(4,6,12,1)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    // renkli dalga bantları
+    ctx.save();
+    ctx.globalAlpha = 0.55;
+    const bands = 4;
+    for (let i = 0; i < bands; i++) {
+      const off = ((t * 40 + i * (w / bands)) % (w * 1.7)) - w * 0.35;
+      const y = h * (0.28 + 0.16 * Math.sin(t * 0.45 + i * 1.7));
+      const grad = ctx.createRadialGradient(off, y, 0, off, y, h * 1.05);
+      grad.addColorStop(0, i % 2 ? 'rgba(140,120,255,0.5)' : 'rgba(90,190,255,0.5)');
+      grad.addColorStop(0.5, 'rgba(60,120,220,0.16)');
+      grad.addColorStop(1, 'rgba(10,14,30,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.restore();
+
+    // üst ışık
+    ctx.save();
+    ctx.globalAlpha = 0.09;
+    const top = ctx.createLinearGradient(0, 0, 0, h * 0.55);
+    top.addColorStop(0, 'rgba(255,255,255,0.5)');
+    top.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = top;
+    ctx.fillRect(0, 0, w, h * 0.55);
+    ctx.restore();
+
+    // logo filigranı
+    ctx.save();
+    ctx.globalAlpha = 0.16;
+    ctx.fillStyle = '#fff';
+    ctx.font = `700 ${Math.round(h * 0.3)}px Inter, system-ui, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(ch.logo, w / 2, h / 2);
+    ctx.restore();
+
+    // alt vurgu çizgisi
+    ctx.save();
+    ctx.globalAlpha = 0.85;
+    const bar = ctx.createLinearGradient(0, 0, w, 0);
+    bar.addColorStop(0, 'rgba(90,200,255,0.9)');
+    bar.addColorStop(0.6, 'rgba(140,120,255,0.8)');
+    bar.addColorStop(1, 'rgba(255,255,255,0.15)');
+    ctx.fillStyle = bar;
+    ctx.fillRect(0, h * 0.965, w * 0.42, Math.max(2, h * 0.008));
+    ctx.restore();
+
+    // tarama çizgileri
+    ctx.save();
+    ctx.globalAlpha = 0.055;
+    ctx.fillStyle = '#000';
+    for (let y = 0; y < h; y += 4) ctx.fillRect(0, y, w, 1);
+    ctx.restore();
+
+    // parlaklık çubuğu
+    ctx.save();
+    ctx.globalAlpha = 0.08;
+    ctx.fillStyle = '#fff';
+    const sweep = ((t * 120) % (w + 300)) - 150;
+    ctx.fillRect(sweep, 0, 150, h);
+    ctx.restore();
+  }
+
+  L.startBroadcast = function () {
+    if (rafId) return;
+    const loop = (ts) => {
+      rafTs = ts;
+      const ch = L.CHANNELS[liveChannelIndex];
+      const lc = $('#liveCanvas');
+      if (lc && lc.offsetParent !== null) {
+        const ctx = lc.getContext('2d');
+        drawBroadcast(ctx, lc.width, lc.height, ch, ts);
+      }
+      const pc = $('#pipCanvas');
+      if (pc && $('#pip').classList.contains('open')) {
+        const ctx2 = pc.getContext('2d');
+        drawBroadcast(ctx2, pc.width, pc.height, ch, ts);
+      }
+      const liveVisible = lc && lc.offsetParent !== null;
+      const pipVisible = pc && $('#pip').classList.contains('open');
+      if (!liveVisible && !pipVisible) { rafId = null; return; }
+      rafId = requestAnimationFrame(loop);
+    };
+    rafId = requestAnimationFrame(loop);
+  };
+
+  /* ---------- PiP ---------- */
+
+  /* ---------- Uygulama çekmecesi ---------- */
+  L.renderApps = function () {
+    const grid = $('#appsGrid');
+    const q = ($('#drawerSearch').value || '').toLowerCase();
+    const list = L.APPS.filter((a) => !q || a.name.toLowerCase().includes(q));
+    const nativeApps = L.native.apps || [];
+    const nativeHTML = nativeApps.length ? `
+      <div style="grid-column:1/-1;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);padding:2px 4px 4px">Cihaz Uygulamaları</div>
+      ${nativeApps.map((a) => `
+        <button class="card" data-focusable data-type="native-app" data-id="${L.esc(a.package)}"
+          style="--tile-bg:${L.tintFor(a.package)}"
+          data-title="${L.esc(a.label)}" data-sub="${L.esc(a.package)}">
+          <span class="tile" style="font-weight:800;font-size:1rem;color:#08131c">${L.esc(String(a.label || '?').slice(0, 2).toUpperCase())}</span>
+          <span class="label">${L.esc(a.label)}</span>
+        </button>`).join('')}` : '';
+
+    grid.innerHTML = nativeHTML + list.map((a) => `
+      <button class="card" data-focusable data-type="drawer-app" data-id="${a.id}" style="--tile-bg:${a.tint}"
+        data-title="${L.esc(a.name)}" data-sub="${L.esc(a.cat)}">
+        <span class="tile">${L.icon(a.icon)}</span>
+        <span class="label">${L.esc(a.name)}</span>
+      </button>`).join('');
+    const cnt = $('#appCount');
+    if (cnt) cnt.textContent = (nativeApps.length ? nativeApps.length + ' cihaz + ' : '') + list.length + ' uygulama';
+
+    const rail = $('#alphaRail');
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+    const present = new Set(list.map((a) => a.name[0].toLocaleUpperCase('tr-TR')));
+    rail.innerHTML = letters.filter((l) => present.has(l)).map((l) => `<button data-focusable data-letter="${l}">${l}</button>`).join('');
+
+    grid.querySelectorAll('[data-type="drawer-app"]').forEach((el) => {
+      el.addEventListener('click', () => {
+        const a = L.appById(el.dataset.id);
+        if (!a) return;
+        if (L.pickMode) { L.addToLayout(a); return; }
+        L.Layers.close('appDrawer');
+        L.launch(a);
+      });
+    });
+    grid.querySelectorAll('[data-type="native-app"]').forEach((el) => {
+      el.addEventListener('click', () => {
+        L.Layers.close('appDrawer');
+        L.launchNative(el.dataset.id);
+      });
+    });
+
+    rail.querySelectorAll('button').forEach((b) => {
+      b.addEventListener('click', () => {
+        const l = b.dataset.letter;
+        const target = list.find((a) => a.name[0].toLocaleUpperCase('tr-TR') === l);
+        if (target) {
+          const el = grid.querySelector(`[data-id="${target.id}"]`);
+          if (el) { el.scrollIntoView({ block: 'center', inline: 'center' }); L.Focus.set(el); }
+        }
+      });
+    });
+  };
+
+  /* ---------- Arama ---------- */
+  function fuzzy(q, text) {
+    if (!q) return 0;
+    const t = text.toLocaleLowerCase('tr-TR'), s = q.toLocaleLowerCase('tr-TR');
+    const idx = t.indexOf(s);
+    if (idx === 0) return 100 - t.length * 0.12;
+    if (idx > 0) return 76 - idx - t.length * 0.1;
+    let ti = 0, pen = 0;
+    for (const ch of s) {
+      const f = t.indexOf(ch, ti);
+      if (f < 0) return -1;
+      pen += (f - ti) * 2.2;
+      ti = f + 1;
+    }
+    return 48 - pen - t.length * 0.08;
+  }
+
+  function mark(text, q) {
+    if (!q) return L.esc(text);
+    const t = text.toLocaleLowerCase('tr-TR'), s = q.toLocaleLowerCase('tr-TR');
+    const i = t.indexOf(s);
+    if (i < 0) return L.esc(text);
+    return L.esc(text.slice(0, i)) + '<mark>' + L.esc(text.slice(i, i + s.length)) + '</mark>' + L.esc(text.slice(i + s.length));
+  }
+
+  const SETTING_ACTIONS = [
+    { label: 'Görüntü ve ses ayarları', sub: 'Ekran modu, parlaklık, HDR', act: 'display', icon: 'monitor' },
+    { label: 'Ses ayarları', sub: 'Çıkış, Dolby, ses seviyesi', act: 'sound', icon: 'volume' },
+    { label: 'Ağ ve bağlantı', sub: 'Wi-Fi, hotspot, VPN', act: 'network', icon: 'wifi' },
+    { label: 'Tema ve duvar kağıdı', sub: 'Vurgu rengi, arka plan', act: 'appearance', icon: 'palette' },
+    { label: 'Erişilebilirlik', sub: 'Yazı boyutu, kontrast', act: 'accessibility', icon: 'accessibility' },
+    { label: 'Uygulamalar ve izinler', sub: 'Yüklü uygulamalar', act: 'apps', icon: 'grid' },
+    { label: 'Kumanda ve tuş eşleme', sub: 'Uzaktan kumanda', act: 'remote', icon: 'remote' },
+    { label: 'Güç ve ekran', sub: 'Uyku zamanlayıcı', act: 'system', icon: 'power' }
+  ];
+
+  L.renderSearch = function (q) {
+    const host = $('#searchResults');
+    if (!host) return;
+    q = (q || '').trim();
+    if (!q) {
+      host.innerHTML = `<div style="padding:10px 6px;color:var(--text-3);font-size:12.5px">
+        <div style="margin-bottom:10px;font-weight:650;color:var(--text-2)">Hızlı işlemler</div>
+        ${SETTING_ACTIONS.slice(0, 5).map((a, i) => `
+          <div class="result-item" data-focusable data-search-act="${a.act}" data-title="${L.esc(a.label)}" data-sub="${L.esc(a.sub)}">
+            <div class="ic">${L.icon(a.icon)}</div>
+            <div style="min-width:0"><b>${L.esc(a.label)}</b><span>${L.esc(a.sub)}</span></div>
+          </div>`).join('')}
+      </div>`;
+      bindSearchActions(host);
+      return;
+    }
+
+    const apps = L.APPS.map((a) => ({ t: a.name, s: fuzzy(q, a.name), kind: 'app', obj: a, sub: a.cat, icon: a.icon }))
+      .filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 6);
+    const chans = L.CHANNELS.map((c) => ({ t: c.name, s: fuzzy(q, c.name), kind: 'channel', obj: c, sub: 'Kanal ' + c.num, icon: 'tv' }))
+      .filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 4);
+    const sets = SETTING_ACTIONS.map((a) => ({ t: a.label, s: fuzzy(q, a.label), kind: 'setting', obj: a, sub: a.sub, icon: a.icon }))
+      .filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 4);
+
+    const natives = (L.native.apps || []).map((a) => ({
+      t: a.label, s: fuzzy(q, a.label), kind: 'native', obj: a, sub: a.package, icon: 'grid'
+    })).filter((x) => x.s > 0).sort((a, b) => b.s - a.s).slice(0, 5);
+
+    const groups = [
+      { name: 'Uygulamalar', items: apps },
+      { name: 'Cihaz Uygulamaları', items: natives },
+      { name: 'Kanallar', items: chans },
+      { name: 'Ayarlar', items: sets }
+    ].filter((g) => g.items.length);
+
+    if (!groups.length) {
+      host.innerHTML = `<div style="padding:26px;text-align:center;color:var(--text-3)">"${L.esc(q)}" için sonuç yok</div>`;
+      return;
+    }
+
+    host.innerHTML = groups.map((g) => `
+      <div style="font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-3);padding:10px 8px 6px">${g.name}</div>
+      ${g.items.map((x) => `
+        <div class="result-item" data-focusable data-kind="${x.kind}" data-id="${x.kind === 'app' ? x.obj.id : x.kind === 'channel' ? x.obj.id : x.obj.act}"
+          data-title="${L.esc(x.t)}" data-sub="${L.esc(x.sub)}">
+          <div class="ic">${L.icon(x.icon)}</div>
+          <div style="min-width:0"><b>${mark(x.t, q)}</b><span>${L.esc(x.sub)}</span></div>
+        </div>`).join('')}`).join('');
+
+    host.querySelectorAll('.result-item').forEach((el) => {
+      el.addEventListener('click', () => {
+        const kind = el.dataset.kind;
+        if (kind === 'app') { const a = L.appById(el.dataset.id); L.Layers.close('searchModal'); L.launch(a); }
+        else if (kind === 'native') { L.Layers.close('searchModal'); L.launchNative(el.dataset.id); }
+        else if (kind === 'channel') { L.Layers.close('searchModal'); L.openLiveTV(el.dataset.id); }
+        else { L.Layers.close('searchModal'); L.openSettings(el.dataset.id); }
+      });
+    });
+  };
+
+  function bindSearchActions(host) {
+    host.querySelectorAll('[data-search-act]').forEach((el) => {
+      el.addEventListener('click', () => { L.Layers.close('searchModal'); L.openSettings(el.dataset.searchAct); });
+    });
+  }
+
+  /* ---------- Sesli arama ---------- */
+  const VOICE_QUERIES = [
+    { q: 'spor haberleri aç', kind: 'channel', id: 'c2', text: 'Nova Spor kanalı bulundu' },
+    { q: 'hava durumu', kind: 'app', id: 'hava', text: 'Hava Durumu uygulaması bulundu' },
+    { q: 'film aç', kind: 'app', id: 'filmler', text: 'Sinema uygulaması bulundu' },
+    { q: 'müzik çal', kind: 'app', id: 'muzik', text: 'Müzik uygulaması bulundu' },
+    { q: 'ayarları aç', kind: 'app', id: 'ayarlar', text: 'Ayarlar açılıyor' }
+  ];
+
+  L.openVoice = function () {
+    L.openModal('voiceModal');
+    const txt = $('#voiceText');
+    if (!txt) return;
+    const sample = VOICE_QUERIES[Math.floor(Math.random() * VOICE_QUERIES.length)];
+    txt.textContent = 'Dinliyorum…';
+    setTimeout(() => {
+      txt.textContent = '';
+      let i = 0;
+      const t = setInterval(() => {
+        txt.textContent = sample.q.slice(0, ++i);
+        if (i >= sample.q.length) {
+          clearInterval(t);
+          txt.textContent = sample.text;
+          setTimeout(() => {
+            L.Layers.close('voiceModal');
+            if (sample.kind === 'channel') L.openLiveTV(sample.id);
+            else L.launch(L.appById(sample.id));
+          }, 1100);
+        }
+      }, 60);
+    }, 1500);
+  };
+
+  /* ---------- Hızlı ayarlar ---------- */
+  const QS_TILES = [
+    { id: 'wifi', label: 'Wi-Fi', sub: () => L.state.wifi ? 'Bağlı · Nova-5G' : 'Kapalı', icon: 'wifi' },
+    { id: 'hotspot', label: 'Hotspot', sub: () => L.state.hotspot ? 'Açık · 4 cihaz' : 'Kapalı', icon: 'cast' },
+    { id: 'bt', label: 'Bluetooth', sub: () => L.state.bt ? 'Açık · Kulaklık' : 'Kapalı', icon: 'bluetooth' },
+    { id: 'dnd', label: 'Rahatsız Etmeyin', sub: () => L.state.dnd ? 'Açık' : 'Kapalı', icon: 'moon' },
+    { id: 'nightLight', label: 'Gece Işığı', sub: () => L.state.nightLight ? 'Açık' : 'Kapalı', icon: 'sunset' },
+    { id: 'performance', label: 'Performans', sub: () => L.state.performance ? 'Yüksek' : 'Dengeli', icon: 'cpu' },
+    { id: 'cast', label: 'Yayınla', sub: () => L.state.cast ? 'Salon TV' : 'Cihaz seç', icon: 'airplay' },
+    { id: 'dataSaver', label: 'Veri Tasarrufu', sub: () => L.state.dataSaver ? 'Açık' : 'Kapalı', icon: 'database' },
+    { id: 'audioOnly', label: 'Ses Modu', sub: () => L.state.audioOnly ? 'Açık' : 'Ekranı kapat', icon: 'headphones' },
+    { id: 'screensaver', label: 'Ekran Koruyucu', sub: () => 'Saat · Sıcaklık', icon: 'clock' },
+    { id: 'edit', label: 'Düzenle', sub: () => 'Satırları düzenle', icon: 'pencil' },
+    { id: 'remote', label: 'Kumandayı Bul', sub: () => 'Ses çal', icon: 'remote' },
+    { id: 'apk', label: 'APK Kur', sub: () => 'USB / dahili kurulum', icon: 'download' }
+  ];
+
+  L.renderQS = function () {
+    const host = $('#qsGrid');
+    if (!host) return;
+    host.innerHTML = QS_TILES.map((t) => {
+      const on = t.id === 'wifi' ? L.state.wifi
+        : t.id === 'hotspot' ? L.state.hotspot
+        : t.id === 'bt' ? L.state.bt
+        : t.id === 'dnd' ? L.state.dnd
+        : t.id === 'nightLight' ? L.state.nightLight
+        : t.id === 'performance' ? L.state.performance
+        : t.id === 'cast' ? L.state.cast
+        : t.id === 'dataSaver' ? L.state.dataSaver
+        : t.id === 'audioOnly' ? L.state.audioOnly : false;
+      return `<button class="qs-tile ${on ? 'on' : ''}" data-focusable data-qs="${t.id}" data-title="${L.esc(t.label)}" data-sub="${L.esc(t.sub())}">
+        <span class="ic">${L.icon(t.icon)}</span>
+        <span class="txt"><b>${L.esc(t.label)}</b><span>${L.esc(t.sub())}</span></span>
+      </button>`;
+    }).join('');
+
+    host.querySelectorAll('[data-qs]').forEach((el) => {
+      el.addEventListener('click', () => L.toggleQS(el.dataset.qs));
+    });
+
+    const vol = $('#volSlider'), bri = $('#briSlider');
+    if (vol) { vol.value = L.state.volume; $('#volVal').textContent = '%' + L.state.volume; }
+    if (bri) { bri.value = L.state.brightness; $('#briVal').textContent = '%' + L.state.brightness; }
+  };
+
+  L.toggleQS = function (id) {
+    const s = L.state;
+    const map = { wifi: 'wifi', hotspot: 'hotspot', bt: 'bt', dnd: 'dnd', nightLight: 'nightLight', performance: 'performance', cast: 'cast', dataSaver: 'dataSaver', audioOnly: 'audioOnly' };
+    if (id === 'screensaver') { L.action('screensaver'); return; }
+    if (id === 'edit') { L.action('edit-mode'); return; }
+    if (id === 'remote') { L.openModal('remoteModal'); return; }
+    if (id === 'apk') { L.openModal('installModal'); return; }
+    const key = map[id];
+    if (!key) return;
+    s[key] = !s[key];
+    if (id === 'audioOnly') L.setAudioOnly(s.audioOnly);
+    if (id === 'nightLight') L.applyTheme();
+    L.save();
+    L.renderQS();
+    const tile = QS_TILES.find((t) => t.id === id);
+    L.toast(`${tile.label}: ${s[key] ? 'Açık' : 'Kapalı'}`, tile.icon);
+  };
+
+  /* ---------- Ayarlar ---------- */
+  const SETTINGS_NAV = [
+    { id: 'display', label: 'Görüntü', icon: 'monitor' },
+    { id: 'sound', label: 'Ses', icon: 'volume' },
+    { id: 'network', label: 'Ağ', icon: 'wifi' },
+    { id: 'appearance', label: 'Tema', icon: 'palette' },
+    { id: 'accessibility', label: 'Erişilebilirlik', icon: 'accessibility' },
+    { id: 'apps', label: 'Uygulamalar', icon: 'grid' },
+    { id: 'remote', label: 'Kumanda', icon: 'remote' },
+    { id: 'system', label: 'Sistem', icon: 'server' }
+  ];
+
+  let settingsSection = 'display';
+
+  L.openSettings = function (section) {
+    settingsSection = section || settingsSection;
+    L.openModal('settingsPanel');
+    L.renderSettings();
+  };
+
+  function row(title, desc, control) {
+    return `<div class="setting-row" data-focusable data-title="${L.esc(title)}" data-sub="${L.esc(desc || '')}">
+      <div class="grow"><div class="t">${L.esc(title)}</div>${desc ? `<div class="d">${L.esc(desc)}</div>` : ''}</div>
+      ${control || ''}
+    </div>`;
+  }
+  function sw(id, on) {
+    return `<button class="switch ${on ? 'on' : ''}" data-focusable data-switch="${id}" aria-label="aç/kapat"></button>`;
+  }
+  function seg(name, values, current) {
+    return `<div class="seg">${values.map((v) => `<button data-focusable data-seg="${name}" data-val="${L.esc(v)}" class="${v === current ? 'on' : ''}">${L.esc(v)}</button>`).join('')}</div>`;
+  }
+  function range(name, min, max, val) {
+    return `<div style="width:150px"><input class="range" data-focusable data-range="${name}" type="range" min="${min}" max="${max}" value="${val}" /></div>`;
+  }
+
+  const PICTURE_MODES = { standart: 'saturate(1)', canlı: 'saturate(1.35) contrast(1.05)', sinema: 'saturate(0.85) contrast(1.12) brightness(0.96)', oyun: 'saturate(1.2) contrast(1.1)' };
+
+  L.renderSettings = function () {
+    const nav = $('#settingsNav');
+    const content = $('#settingsContent');
+    if (!nav || !content) return;
+    const s = L.state;
+    nav.innerHTML = SETTINGS_NAV.map((n) => `<button class="nav-item ${n.id === settingsSection ? 'on' : ''}" data-focusable data-sec="${n.id}" data-title="${L.esc(n.label)}">${L.icon(n.icon)}<span>${L.esc(n.label)}</span></button>`).join('');
+    nav.querySelectorAll('[data-sec]').forEach((el) => el.addEventListener('click', () => {
+      settingsSection = el.dataset.sec;
+      L.renderSettings();
+      const btn = nav.querySelector(`[data-sec="${settingsSection}"]`);
+      if (btn) L.Focus.set(btn, { instant: true });
+    }));
+
+    const crumb = $('#settingsCrumb');
+    const navDef = SETTINGS_NAV.find((n) => n.id === settingsSection);
+    if (crumb) crumb.textContent = navDef ? navDef.label : '';
+
+    const bodies = {
+      display: () => `
+        <h3>Görüntü ve ekran</h3>
+        <p class="hint">Ekran modu, parlaklık ve gece kullanımı için ayarlar.</p>
+        ${row('Resim modu', 'Renk ve kontrast ön ayarı', seg('pictureMode', ['standart', 'canlı', 'sinema', 'oyun'], s.pictureMode))}
+        ${row('Ekran boyutu', 'Arayüz ölçeği', seg('displaySize', ['standart', 'küçük', 'büyük'], s.displaySize))}
+        ${row('Parlaklık', 'Ekran parlaklığı', range('brightness', 10, 100, s.brightness))}
+        ${row('Gece ışığı', 'Sıcak renk tonu ile mavi ışığı azaltır', sw('nightLight', s.nightLight))}
+        ${row('Canlı Altyazı', 'Sesi canlı olarak yazıya dönüştür', sw('captions', s.captions))}
+        ${row('Performans modu', 'Yüksek FPS, daha fazla GPU kullanımı', sw('performance', s.performance))}
+        <div class="group-title">Enerji</div>
+        ${row('Ekran koruyucu', 'Boşta kalınca gösterilecek ekran', seg('screensaver', ['saat', 'kapalı'], s.screensaver || 'saat'))}
+        ${row('Uyku zamanlayıcı', 'TV kendini kapatır', seg('sleepTimer', ['15 dk', '30 dk', '60 dk', 'kapalı'], s.sleepTimer || 'kapalı'))}`,
+      sound: () => `
+        <h3>Ses</h3>
+        <p class="hint">Çıkış cihazı ve ses seviyesi ayarları.</p>
+        ${row('Ses çıkışı', 'Sesi nereden almak istiyorsunuz?', seg('output', ['TVhoparlör', 'HDMI ARC', 'Bluetooth', 'Optik'], s.output))}
+        ${row('Ses seviyesi', 'Ana ses düzeyi', range('volume', 0, 100, s.volume))}
+        ${row('Sessiz', 'Tüm sesleri kapat', sw('muted', s.muted))}
+        ${row('Dolby Atmos', 'Sinematik ses deneyimi', sw('dolby', !!s.dolby))}
+        ${row('Konuşma netleştirme', 'Diyalogları öne çıkarır', sw('dialogue', !!s.dialogue))}`,
+      network: () => `
+        <h3>Ağ ve bağlantı</h3>
+        <p class="hint">Wi-Fi, hotspot ve cihaz bağlantıları.</p>
+        ${row('Wi-Fi', s.wifi ? 'Bağlı · Nova-5G' : 'Kapalı', sw('wifi', s.wifi))}
+        ${row('Hotspot', 'TV kablosuz ağ yayar', sw('hotspot', s.hotspot))}
+        ${row('Bluetooth', 'Nova Kulaklık bağlı', sw('bt', s.bt))}
+        ${row('Yayınla', 'Ekranı kablosuz yansıt', sw('cast', s.cast))}
+        ${row('Veri tasarrufu', 'Veri kullanımını sınırlar', sw('dataSaver', s.dataSaver))}
+        ${row('VPN', 'Nova Güvenli Tünel · bağlı', sw('vpn', !!s.vpn))}
+        ${row('Hız testi', 'Bağlantı hızını ölç', `<button class="btn" data-act="speedtest">Başlat</button>`)}
+        <div class="group-title">Ağ adresleri</div>
+        ${row('IP adresi', '192.168.1.42', `<span class="val">Yerel</span>`)}
+        ${row('MAC adresi', 'A4:2B:8C:10:DF:22', `<span class="val">Kopyala</span>`)}`,
+      appearance: () => `
+        <h3>Tema ve duvar kağıdı</h3>
+        <p class="hint">Vurgu rengini ve arka planı değiştirin; tüm arayüz uyarlanır.</p>
+        ${row('Koyu / açık tema', 'Sistem geneli görünüm', seg('theme', ['dark', 'light'], s.theme))}
+        <div class="group-title">Vurgu rengi</div>
+        <div class="accent-row" style="padding:4px 4px 14px">
+          ${L.WALLPAPERS.map((w) => `<button class="accent-dot ${s.accent === w.h ? 'on' : ''}" data-focusable data-accent="${w.h}"
+            style="background:linear-gradient(145deg,hsl(${w.h} ${w.s}% 62%),hsl(${w.h + 40} ${w.s}% 46%))" aria-label="${w.name}"></button>`).join('')}
+        </div>
+        <div class="group-title">Duvar kağıdı</div>
+        <div class="wall-grid">
+          ${L.WALLPAPERS.map((w) => `<button class="wall-item ${s.wallpaper === w.id ? 'on' : ''}" data-focusable data-wall="${w.id}"
+            style="background:radial-gradient(120% 90% at 15% 10%,hsl(${w.h} ${w.s}% 40%),transparent 60%),radial-gradient(90% 80% at 85% 20%,hsl(${w.h + 50} ${w.s}% 36%),transparent 60%),linear-gradient(160deg,#0a0e18,#05070d)">
+            <span>${w.name}</span></button>`).join('')}
+        </div>
+        <div class="group-title">Ana ekran düzeni</div>
+        ${row('Satırları düzenle', 'Uygulama ekle, taşı veya kaldır', `<button class="btn" data-act="edit-mode">Düzenle</button>`)}`,
+      accessibility: () => `
+        <h3>Erişilebilirlik</h3>
+        <p class="hint">Görünürlük, hareket ve okunabilirlik seçenekleri.</p>
+        ${row('Yazı boyutu', 'Arayüz metin ölçeği', seg('textSize', ['normal', 'large', 'xlarge'], s.textSize))}
+        ${row('Yüksek kontrast', 'Daha güçlü kenarlık ve metin', sw('contrast', s.contrast === 'high'))}
+        ${row('Azaltılmış hareket', 'Animasyonları en aza indirir', sw('motionReduced', s.motion === 'reduced'))}
+        ${row('Sesli betimleme', 'Görüntüyü sesle anlatır', sw('audioDesc', !!s.audioDesc))}
+        ${row('Altyazı boyutu', 'Altyazı metni ölçeği', seg('captionSize', ['küçük', 'orta', 'büyük'], s.captionSize || 'orta'))}`,
+      apps: () => `
+        <h3>Uygulamalar</h3>
+        <p class="hint">Yüklü uygulamalar, izinler ve varsayılanlar.</p>
+        ${row('Yüklü uygulamalar', L.APPS.length + ' uygulama', `<button class="btn" data-act="open-apps">Listele</button>`)}
+        ${row('İzinler', 'Konum, mikrofon, bildirim', `<span class="val">3 yeni</span>`)}
+        ${row('Varsayılan uygulama', 'Video ve tarayıcı', `<span class="val">Nova TV</span>`)}
+        ${row('Otomatik güncelleme', 'Uygulamaları arka planda güncelle', sw('autoUpdate', s.autoUpdate !== false))}
+        ${row('QR Drop', "Telefondan TV'ye dosya gönder", `<button class="btn" data-act="qr">Aç</button>`)}`,
+      remote: () => `
+        <h3>Kumanda</h3>
+        <p class="hint">Uzaktan kumanda pil durumu ve tuş eşleme.</p>
+        ${row('Kumandayı bul', 'TV kumandası çalar', `<button class="btn" data-act="open-remote">Aç</button>`)}
+        ${row('Pil seviyesi', 'Yüzde 78', `<span class="val">78%</span>`)}
+        ${row('Tus eşleme', 'Menü tuşunu değiştir', `<button class="btn" data-act="open-remote">Düzenle</button>`)}
+        ${row('Sesli geri bildirim', 'Uzaktan kumanda sesi', sw('remoteSound', !!s.remoteSound))}`,
+      system: () => `
+        <h3>Sistem</h3>
+        <p class="hint">Cihaz bilgileri, geliştirici seçenekleri ve sıfırlama.</p>
+        ${row('Cihaz adı', 'Salon TV', `<span class="val">Nova One</span>`)}
+        ${row('Yazılım sürümü', 'Android TV 14 · Nova UI 3.2', `<span class="val">Güncel</span>`)}
+        ${row('Depolama', '38 GB / 128 GB kullanılıyor', `<button class="btn" data-act="storage">Yönet</button>`)}
+        ${row('Hızlı ayarları düzenle', 'Düzenlenebilir kutucuklar', `<button class="btn" data-act="open-qs">Aç</button>`)}
+        ${row('Fabrika ayarları', 'Tüm verileri siler ve sıfırlar', `<button class="btn danger" data-act="factory-reset">Sıfırla</button>`)}`
+    };
+
+    content.innerHTML = (bodies[settingsSection] || bodies.display)();
+
+    // olaylar
+    content.querySelectorAll('[data-switch]').forEach((b) => b.addEventListener('click', () => {
+      const key = b.dataset.switch;
+      if (key === 'motionReduced') { L.state.motion = L.state.motion === 'reduced' ? 'full' : 'reduced'; }
+      else if (key === 'contrast') { L.state.contrast = L.state.contrast === 'high' ? 'normal' : 'high'; }
+      else { L.state[key] = !L.state[key]; }
+      L.applyTheme();
+      L.save();
+      L.renderSettings();
+    }));
+    content.querySelectorAll('[data-seg]').forEach((b) => b.addEventListener('click', () => {
+      const name = b.dataset.seg;
+      let val = b.dataset.val;
+      if (name === 'theme') val = val === 'dark' ? 'dark' : 'light';
+      L.state[name] = val;
+      if (name === 'pictureMode') document.getElementById('wallpaper').style.filter = PICTURE_MODES[val] || '';
+      if (name === 'displaySize') {
+        const scale = val === 'küçük' ? 0.92 : val === 'büyük' ? 1.1 : 1;
+        document.getElementById('stage').style.zoom = scale;
+      }
+      if (name === 'output') L.toast('Ses çıkışı: ' + val, 'volume');
+      L.applyTheme();
+      L.save();
+      L.renderSettings();
+    }));
+    content.querySelectorAll('[data-range]').forEach((r) => r.addEventListener('input', (e) => {
+      const name = r.dataset.range;
+      L.state[name] = +e.target.value;
+      if (name === 'volume') { $('#volVal').textContent = '%' + L.state.volume; }
+      if (name === 'brightness') { $('#briVal').textContent = '%' + L.state.brightness; }
+      L.applyTheme();
+      L.save();
+    }));
+    content.querySelectorAll('[data-accent]').forEach((b) => b.addEventListener('click', () => {
+      L.state.accent = +b.dataset.accent;
+      L.state.accentSat = 92; L.state.accentLight = 62;
+      L.applyTheme(); L.save(); L.renderSettings();
+    }));
+    content.querySelectorAll('[data-wall]').forEach((b) => b.addEventListener('click', () => {
+      const w = L.WALLPAPERS.find((x) => x.id === b.dataset.wall);
+      L.state.wallpaper = w.id;
+      L.state.accent = w.h; L.state.accentSat = w.s; L.state.accentLight = w.l;
+      L.applyTheme(); L.save(); L.renderSettings();
+    }));
+    content.querySelectorAll('[data-act]').forEach((b) => b.addEventListener('click', () => {
+      const a = b.dataset.act;
+      if (a === 'edit-mode') { L.Layers.close('settingsPanel'); L.action('edit-mode'); }
+      if (a === 'open-apps') { L.Layers.close('settingsPanel'); L.openModal('appDrawer'); }
+      if (a === 'qr') { L.Layers.close('settingsPanel'); L.openModal('qrModal'); }
+      if (a === 'open-remote') { L.Layers.close('settingsPanel'); L.openModal('remoteModal'); }
+      if (a === 'open-qs') { L.Layers.close('settingsPanel'); L.openModal('quickSettings'); }
+      if (a === 'speedtest') L.runSpeedTest(b);
+      if (a === 'storage') L.toast('Depolama yöneticisi açıldı', 'database');
+      if (a === 'factory-reset') {
+        L.toast('Fabrika ayarları sıfırlandı', 'refresh');
+        L.resetState();
+        L.applyTheme(); L.renderRows();
+      }
+    }));
+  };
+
+  L.runSpeedTest = function (btn) {
+    if (!btn) return;
+    const old = btn.textContent;
+    btn.textContent = 'Ölçülüyor…';
+    btn.disabled = true;
+    let p = 0;
+    const t = setInterval(() => {
+      p += 12 + Math.random() * 18;
+      if (p >= 100) {
+        clearInterval(t);
+        btn.textContent = old;
+        btn.disabled = false;
+        L.toast('Bağlantı hızı: 248 Mbps', 'wifi');
+        L.notif({ title: 'Ağ hız testi', body: 'İndirme 248 Mbps · Yükleme 42 Mbps · Gecikme 11 ms', icon: 'wifi' });
+      }
+    }, 220);
+  };
+
+  /* ---------- Güç menüsü ---------- */
+  L.renderPowerMenu = function () {
+    const host = $('#powerList');
+    if (!host) return;
+    const items = [
+      { label: 'Uyku zamanlayıcısı', sub: '30 dakika sonra kapat', icon: 'timer', act: 'sleep' },
+      { label: 'Ekranı kapat (ses açık)', sub: 'Güç tüketimini düşürür', icon: 'monitor', act: 'audio-only' },
+      { label: 'Ekran koruyucu', sub: 'Saat ve sıcaklık gösterimi', icon: 'clock', act: 'screensaver' },
+      { label: 'Yeniden başlat', sub: 'Uygulamalar yeniden açılır', icon: 'refresh', act: 'restart' },
+      { label: 'Kapat', sub: 'TV tamamen kapanır', icon: 'power', act: 'poweroff' }
+    ];
+    host.innerHTML = items.map((i) => `<button class="list-item" data-focusable data-power="${i.act}" data-title="${L.esc(i.label)}" data-sub="${L.esc(i.sub)}">
+      ${L.icon(i.icon)}<span style="flex:1"><b style="font-weight:650">${L.esc(i.label)}</b><br/><span style="font-size:11.5px;color:var(--text-3)">${L.esc(i.sub)}</span></span></button>`).join('');
+    host.querySelectorAll('[data-power]').forEach((b) => b.addEventListener('click', () => {
+      const a = b.dataset.power;
+      if (a === 'sleep') { L.state.sleepTimer = '30 dk'; L.save(); L.toast('Uyku zamanlayıcı: 30 dakika', 'timer'); }
+      else if (a === 'audio-only') { L.setAudioOnly(true); L.state.audioOnly = true; L.save(); }
+      else if (a === 'screensaver') { L.action('screensaver'); }
+      else if (a === 'restart') { L.toast('Yeniden başlatılıyor…', 'refresh'); setTimeout(() => L.toast('Sistem yeniden başlatıldı', 'check'), 1600); }
+      else if (a === 'poweroff') { L.toast('Kapatılıyor… güneş görüntüsü', 'power'); }
+      L.Layers.close('powerModal');
+    }));
+  };
+
+  /* ---------- Profiller ---------- */
+  L.renderProfiles = function () {
+    const host = $('#profileList');
+    if (!host) return;
+    host.innerHTML = L.PROFILES.map((p) => {
+      const active = p.id === L.state.profile;
+      return `<button class="profile-card" data-focusable data-profile="${p.id}" style="${active ? 'border-color:var(--accent);background:var(--accent-soft)' : ''}">
+        <span class="avatar" style="background:${p.color}">${p.initials}</span>
+        <span style="flex:1;text-align:left"><b style="font-size:13.5px">${L.esc(p.name)}</b>
+          <br/><span style="font-size:11.5px;color:var(--text-3)">${active ? 'Etkin profil' : 'Profili değiştir'}</span></span>
+        ${active ? L.icon('check') : ''}
+      </button>`;
+    }).join('');
+    host.querySelectorAll('[data-profile]').forEach((b) => b.addEventListener('click', () => {
+      L.state.profile = b.dataset.profile;
+      const p = L.PROFILES.find((x) => x.id === L.state.profile);
+      if (p) { L.state.accent = p.accent; }
+      L.applyTheme(); L.save();
+      L.Layers.close('profileModal');
+      L.toast('Profil değiştirildi: ' + p.name, 'user');
+    }));
+  };
+
+  /* ---------- APK yükleyici ---------- */
+  L.renderApkInstaller = function () {
+    const body = $('#installBody');
+    const sub = $('#installSub');
+    if (!body) return;
+    if (sub) sub.textContent = 'Dahili depolama · USB';
+    const files = [
+      { name: 'Nova Player 4.2.apk', size: '38,4 MB', tag: 'İmzalı' },
+      { name: 'Hava Widget.apk', size: '6,1 MB', tag: 'İmzalı' },
+      { name: 'Oyun Paketi 12.apk', size: '512 MB', tag: 'İmzalı' }
+    ];
+    body.innerHTML = `
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${files.map((f, i) => `<div class="list-item" data-focusable data-apk="${i}" data-title="${L.esc(f.name)}" data-sub="${f.size} · ${f.tag}">
+          ${L.icon('package')}<span style="flex:1"><b style="font-weight:650">${L.esc(f.name)}</b><br/><span style="font-size:11.5px;color:var(--text-3)">${f.size} · ${f.tag}</span></span>
+          <span class="chip">Kur</span></div>`).join('')}
+      </div>
+      <div class="qr-box" style="padding:18px 0 6px"><button class="btn" data-focusable data-apk-scan>USB / ağdan dosya seç</button></div>`;
+    body.querySelectorAll('[data-apk]').forEach((el) => el.addEventListener('click', () => L.installApk(files[+el.dataset.apk])));
+    const scan = body.querySelector('[data-apk-scan]');
+    if (scan) scan.addEventListener('click', () => L.installApk({ name: 'nasmedya.apk', size: '12,8 MB' }));
+  };
+
+  L.installApk = function (file) {
+    const body = $('#installBody');
+    if (!body) return;
+    body.innerHTML = `<div style="text-align:center;padding:18px 0">
+      <div style="width:64px;height:64px;border-radius:18px;background:var(--accent-soft);display:grid;place-items:center;margin:0 auto 14px">${L.icon('package')}</div>
+      <div style="font-size:13.5px;font-weight:650">${L.esc(file.name)}</div>
+      <div style="font-size:11.5px;color:var(--text-3);margin-top:4px">${file.size} · kuruluyor</div>
+      <div style="height:6px;border-radius:999px;background:rgba(255,255,255,.12);margin:16px 0 8px;overflow:hidden"><i id="apkBar" style="display:block;height:100%;width:4%;background:var(--accent);border-radius:999px;transition:width .25s linear"></i></div>
+      <div id="apkPct" style="font-size:11px;color:var(--text-3)">%4</div>
+    </div>`;
+    let p = 4;
+    const t = setInterval(() => {
+      p += 9 + Math.random() * 14;
+      const bar = $('#apkBar'), pct = $('#apkPct');
+      if (bar) bar.style.width = Math.min(100, p) + '%';
+      if (pct) pct.textContent = '%' + Math.min(100, Math.round(p));
+      if (p >= 100) {
+        clearInterval(t);
+        L.toast(file.name + ' kuruldu', 'check');
+        L.notif({ title: 'Uygulama kuruldu', body: file.name + ' cihazda hazır.', icon: 'package' });
+        setTimeout(() => L.Layers.close('installModal'), 900);
+      }
+    }, 260);
+  };
+
+  /* ---------- Kumanda ---------- */
+  L.renderRemote = function () {
+    const b = $('#remoteBatt');
+    if (b) {
+      const lvl = L.state.remoteBattery || 78;
+      b.className = 'batt' + (lvl < 20 ? ' crit' : lvl < 40 ? ' low' : '');
+      b.innerHTML = `<i style="width:${lvl}%"></i>`;
+      const lab = $('#remoteBattLabel');
+      if (lab) lab.textContent = `Pil %${lvl} · Şarj: ${L.state.remoteCharging ? 'Şarj oluyor' : 'Beklemede'}`;
+    }
+  };
+
+  /* ---------- QR ---------- */
+  function drawQR(canvas, seed) {
+    const ctx = canvas.getContext('2d');
+    const size = canvas.width;
+    const n = 21, cell = size / n;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, size, size);
+    ctx.fillStyle = '#04121a';
+    let h = 0;
+    for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+    const rnd = () => { h = (h * 1664525 + 1013904223) >>> 0; return h / 4294967296; };
+    const finder = (x, y) => {
+      ctx.fillRect(x * cell, y * cell, 7 * cell, 7 * cell);
+      ctx.fillStyle = '#fff';
+      ctx.fillRect((x + 1) * cell, (y + 1) * cell, 5 * cell, 5 * cell);
+      ctx.fillStyle = '#04121a';
+      ctx.fillRect((x + 2) * cell, (y + 2) * cell, 3 * cell, 3 * cell);
+    };
+    for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) {
+      const inFinder = (x < 7 && y < 7) || (x > 13 && y < 7) || (x < 7 && y > 13);
+      if (inFinder) continue;
+      if (rnd() > 0.53) ctx.fillRect(x * cell, y * cell, cell, cell);
+    }
+    finder(0, 0); finder(14, 0); finder(0, 14);
+  }
+
+  L.renderQR = function () {
+    const code = 'NOVA-' + Math.random().toString(36).slice(2, 7).toUpperCase();
+    L.qrCode = code;
+    const c = $('#qrCanvas');
+    if (c) drawQR(c, code);
+    const el = $('#qrCode');
+    if (el) el.textContent = code;
+  };
+
+  /* ---------- Düzenleme modu ---------- */
+  L.pickMode = false;
+
+  /* ---------- Genel eylem yöneticisi ---------- */
+  L.action = function (name, el) {
+    const s = L.state;
+    switch (name) {
+      case 'live-tv': L.openModal('liveTv'); break;
+      case 'hdmi': {
+        const list = ['HDMI 1', 'HDMI 2', 'HDMI 3'];
+        s.hdmi = list[(list.indexOf(s.hdmi) + 1) % list.length];
+        $('#btnHdmi').querySelector('.hdmi-name').textContent = s.hdmi;
+        L.save();
+        L.toast('Kaynak: ' + s.hdmi, 'hdmi');
+        break;
+      }
+      case 'voice': L.openVoice(); break;
+      case 'weather': L.launch(L.appById('hava')); break;
+      case 'network': L.openModal('quickSettings'); break;
+      case 'notifications': L.openModal('notifDrawer'); break;
+      case 'profiles': L.openModal('profileModal'); break;
+      case 'settings': L.openSettings('display'); break;
+      case 'power': L.openModal('powerModal'); break;
+      case 'mute': s.muted = !s.muted; L.save(); L.updateVolumeUI(); L.toast(s.muted ? 'Ses kapatıldı' : 'Ses açıldı', 'volume'); break;
+      case 'night-light': s.nightLight = !s.nightLight; L.applyTheme(); L.save(); L.toast('Gece ışığı: ' + (s.nightLight ? 'Açık' : 'Kapalı'), 'sunset'); break;
+      case 'clear-notif': s.notifications = []; L.renderNotifs(); L.updateNotifBadge(); L.toast('Bildirimler temizlendi', 'trash'); break;
+      case 'ring-remote': L.ringRemote(); break;
+      case 'test-low-batt': s.remoteBattery = 12; s.remoteCharging = true; L.renderRemote(); L.toast('Pil düşük uyarısı test edildi', 'battery'); break;
+      case 'simulate-qr': {
+        const app = { id: 'qr-file', name: 'Gönderilen video.mp4', icon: 'video', tint: L.tints.blue, cat: 'Medya' };
+        L.state.installed.push(app);
+        L.toast("Dosya TV'ye aktarıldı: video.mp4", 'download');
+        L.notif({ title: 'QR Drop', body: 'video.mp4 cihazınıza aktarıldı.', icon: 'download' });
+        break;
+      }
+      case 'refresh-qr': L.renderQR(); break;
+      case 'pip-toggle': L.togglePipPlay(); break;
+      case 'pip-close': $('#pip').classList.remove('open'); break;
+      case 'channel-next': case 'channel-prev': {
+        const d = name === 'channel-next' ? 1 : -1;
+        liveChannelIndex = (liveChannelIndex + d + L.CHANNELS.length) % L.CHANNELS.length;
+        L.renderEPG();
+        L.toast(L.CHANNELS[liveChannelIndex].name, 'tv');
+        break;
+      }
+      case 'toggle-hud': $('#hud').classList.toggle('open'); L.startHud(); break;
+      case 'screensaver': $('#screensaver').classList.add('open'); L.updateClock(); break;
+      case 'edit-mode': L.toggleEditMode(); break;
+      case 'edit-done': L.toggleEditMode(false); break;
+      case 'edit-add-row': L.addRow(); break;
+      case 'edit-add-app': L.pickMode = true; L.toast('Uygulama listesinden seçin', 'plus'); L.openModal('appDrawer'); break;
+      case 'open-settings': L.openSettings('display'); break;
+      case 'open-apps': L.openModal('appDrawer'); break;
+      case 'install-apk': L.openModal('installModal'); break;
+      case 'volume-up': L.setVolume(s.volume + 5); break;
+      case 'volume-down': L.setVolume(s.volume - 5); break;
+    }
+  };
+
+  L.widgetAction = function (kind) {
+    const map = { clock: 'saat', weather: 'hava', nowplaying: null, photos: 'foto', calendar: 'takvim' };
+    if (kind === 'nowplaying') { L.openModal('liveTv'); return; }
+    const app = L.appById(map[kind]);
+    if (app) L.launch(app);
+  };
+
+  L.toggleFav = function (id) {
+    const s = L.state;
+    const i = s.favorites.indexOf(id);
+    if (i > -1) s.favorites.splice(i, 1); else s.favorites.push(id);
+    L.save();
+    L.toast(i > -1 ? 'Favorilerden çıkarıldı' : 'Favorilere eklendi', 'star');
+  };
+
+  L.setVolume = function (v) {
+    const s = L.state;
+    s.volume = L.clamp(v, 0, 100);
+    if (s.volume > 0) s.muted = false;
+    L.updateVolumeUI();
+    L.save();
+  };
+  L.updateVolumeUI = function () {
+    const s = L.state;
+    const v = $('#volSlider'); if (v) v.value = s.volume;
+    const l = $('#volVal'); if (l) l.textContent = s.muted ? 'Kapalı' : '%' + s.volume;
+    const btn = $('#btnLiveTv'); // ses durumu göstergesi olarak hızlı ayar
+  };
+
+  L.setAudioOnly = function (on) {
+    L.state.audioOnly = on;
+    $('#audioOnly').classList.toggle('open', on);
+  };
+
+  /* ---------- Uzun bas → radyal menü ---------- */
+  let pressTimer = null, pressTarget = null;
+
+  function bindLongPress() {
+    document.addEventListener('pointerdown', (e) => {
+      const card = e.target.closest('.card');
+      if (!card) return;
+      pressTarget = card;
+      clearTimeout(pressTimer);
+      pressTimer = setTimeout(() => { L.openRadial(card); }, 650);
+    });
+    const cancel = () => { clearTimeout(pressTimer); pressTarget = null; };
+    document.addEventListener('pointerup', cancel);
+    document.addEventListener('pointermove', cancel);
+    document.addEventListener('pointercancel', cancel);
+    document.addEventListener('contextmenu', (e) => {
+      const card = e.target.closest('.card');
+      if (card) { e.preventDefault(); L.openRadial(card); }
+    });
+  }
+
+  L.openRadial = function (card) {
+    const type = card.dataset.type, id = card.dataset.id;
+    const host = $('#radial');
+    if (!host) return;
+    const app = type === 'app' ? L.appById(id) : null;
+    const ch = type === 'channel' ? L.channelById(id) : null;
+    const title = app ? app.name : ch ? ch.name : 'Öğe';
+    const sub = app ? app.cat : ch ? 'Kanal ' + ch.num : '';
+
+    const acts = [
+      { id: 'open', label: 'Aç', icon: 'play', dir: 0 },
+      { id: 'fav', label: 'Favori', icon: 'star', dir: 51 },
+      { id: 'pin', label: 'Sabitle', icon: 'pin', dir: 103 },
+      { id: 'info', label: 'Bilgi', icon: 'info', dir: 154 },
+      { id: 'shortcut', label: 'Kısayol', icon: 'zap', dir: 206 },
+      { id: 'rename', label: 'Adlandır', icon: 'pencil', dir: 257 },
+      { id: 'remove', label: 'Kaldır', icon: 'trash', dir: 309, danger: true }
+    ];
+    const R = 152, C = 210;
+    // radyal menüyü odaklanan kartın üstünde ortala
+    const cr = card.getBoundingClientRect();
+    const cx = cr.left + cr.width / 2, cy = cr.top + cr.height / 2;
+    const half = 230;
+    host.style.left = L.clamp(cx, half, window.innerWidth - half) + 'px';
+    host.style.top = L.clamp(cy, half, window.innerHeight - half) + 'px';
+    host.innerHTML = `<div class="radial-center">${L.esc(title)}<small>${L.esc(sub)}</small></div>` +
+      acts.map((a) => {
+        const rad = (a.dir - 90) * Math.PI / 180;
+        const x = C + Math.cos(rad) * R, y = C + Math.sin(rad) * R;
+        return `<button class="radial-btn ${a.danger ? 'danger' : ''}" data-focusable data-rad="${a.id}" data-title="${L.esc(a.label)}"
+          style="left:${x - 46}px;top:${y - 46}px">${L.icon(a.icon)}<span>${L.esc(a.label)}</span></button>`;
+      }).join('');
+
+    host.querySelectorAll('[data-rad]').forEach((b) => b.addEventListener('click', () => {
+      const a = b.dataset.rad;
+      L.Layers.close('radialModal');
+      if (a === 'open') { card.click(); return; }
+      if (a === 'fav' && app) { L.toggleFav(app.id); return; }
+      if (a === 'pin') { L.pinItem(type, id, title); return; }
+      if (a === 'info') { L.showInfo(type, id, title, sub); return; }
+      if (a === 'shortcut') { L.toast(title + ' için kısayol oluşturuldu', 'zap'); return; }
+      if (a === 'rename') { L.toast('Yeni ad: ' + title + ' 2', 'pencil'); return; }
+      if (a === 'remove') { L.removeItem(type, id); return; }
+    }));
+
+    L.restoreFocus = card;
+    L.Layers.open('radialModal');
+  };
+
+  L.pinItem = function (type, id, title) {
+    const row = L.state.rows.find((r) => r.id === 'r-apps') || L.state.rows[0];
+    row.items.unshift({ type, id });
+    L.save(); L.renderRows();
+    L.toast(title + ' öne çıkanlara sabitlendi', 'pin');
+  };
+
+  L.removeItem = function (type, id) {
+    L.state.rows.forEach((r) => {
+      r.items = r.items.filter((it) => !(it.type === type && it.id === id));
+    });
+    L.save(); L.renderRows();
+    L.toast('Kaldırıldı', 'trash');
+  };
+
+  L.showInfo = function (type, id, title, sub) {
+    const app = type === 'app' ? L.appById(id) : null;
+    L.notif({
+      title,
+      body: app ? `${app.cat} · Boyut 48 MB · Sürüm 3.2.1 · Son güncelleme bugün` : `${sub} · Sinyal %92 · 1080p`,
+      icon: app ? app.icon : 'tv'
+    });
+  };
+
+  L.addRow = function () {
+    L.state.rows.push({ id: 'r-' + Date.now(), title: 'Yeni satır', items: [{ type: 'app', id: 'magaza' }] });
+    L.save(); L.renderRows();
+    L.toast('Satır eklendi', 'plus');
+  };
+
+  L.addToLayout = function (app) {
+    const row = L.state.rows.find((r) => r.id === 'r-apps') || L.state.rows[0];
+    row.items.push({ type: 'app', id: app.id });
+    L.save(); L.renderRows();
+    L.pickMode = false;
+    L.Layers.close('appDrawer');
+    L.toast(app.name + ' ana ekrana eklendi', 'check');
+  };
+
+  L.toggleEditMode = function (force) {
+    const on = force !== undefined ? force : !document.body.classList.contains('edit-mode');
+    document.body.classList.toggle('edit-mode', on);
+    L.toast(on ? 'Düzenleme modu açık' : 'Düzenleme modu kapalı', on ? 'pencil' : 'check');
+  };
+
+  /* ---------- Performans HUD ---------- */
+  let hudTimer = null, frames = 0, lastFps = 0, fpsTime = 0;
+
+  L.startHud = function () {
+    if (hudTimer) return;
+    frames = 0; fpsTime = performance.now();
+    hudTimer = setInterval(() => {
+      if (!$('#hud').classList.contains('open')) { clearInterval(hudTimer); hudTimer = null; return; }
+      const now = performance.now();
+      const fps = Math.round((frames * 1000) / (now - fpsTime));
+      frames = 0; fpsTime = now;
+      const mem = performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null;
+      $('#hud').innerHTML = `FPS  ${fps}<br>RAM  ${mem !== null ? mem + ' MB' : '—'}<br>DOM  ${document.getElementsByTagName('*').length}<br>Çöz  ${window.innerWidth}×${window.innerHeight}`;
+    }, 600);
+    const tick = () => { frames++; requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  };
+
+  /* ---------- Kumanda sesi (WebAudio) ---------- */
+  let audioCtx = null;
+  function beep(freqs, dur) {
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      freqs.forEach((f, i) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = 'sine';
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, audioCtx.currentTime + i * 0.14);
+        g.gain.exponentialRampToValueAtTime(0.22, audioCtx.currentTime + i * 0.14 + 0.03);
+        g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + i * 0.14 + 0.28);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(audioCtx.currentTime + i * 0.14);
+        o.stop(audioCtx.currentTime + i * 0.14 + 0.3);
+      });
+    } catch (e) { /* ses yok */ }
+  }
+  L.ringRemote = function () {
+    beep([880, 1175, 1568], 1);
+    L.toast('Kumanda sinyali gönderiliyor…', 'remote');
+  };
+
+  /* ---------- Klavye ekleri (ses, hızlı tuşlar) ---------- */
+  function bindExtras() {
+    document.addEventListener('keydown', (e) => {
+      if (/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName || '')) return;
+      if (e.key === 'VolumeUp') { L.setVolume(L.state.volume + 5); L.toast('Ses %' + L.state.volume, 'volume'); e.preventDefault(); }
+      if (e.key === 'VolumeDown') { L.setVolume(L.state.volume - 5); L.toast('Ses %' + L.state.volume, 'volume'); e.preventDefault(); }
+      if (e.key === 'f') { L.Focus.current && L.showInfo('app', L.Focus.current.dataset.id, L.Focus.current.dataset.title, L.Focus.current.dataset.sub); }
+    });
+
+    // arama alanları
+    const gsi = $('#globalSearchInput');
+    if (gsi) gsi.addEventListener('input', (e) => L.renderSearch(e.target.value));
+    const ds = $('#drawerSearch');
+    if (ds) ds.addEventListener('input', () => L.renderApps());
+
+    // hızlı ayar kaydırıcıları
+    const vol = $('#volSlider');
+    if (vol) vol.addEventListener('input', (e) => { L.setVolume(+e.target.value); });
+    const bri = $('#briSlider');
+    if (bri) bri.addEventListener('input', (e) => {
+      L.state.brightness = +e.target.value;
+      $('#briVal').textContent = '%' + L.state.brightness;
+      L.applyTheme(); L.save();
+    });
+
+    // bildirim aksiyonları
+    document.addEventListener('click', (e) => {
+      const act = e.target.closest('[data-notif-act]');
+      if (!act) return;
+      const box = act.closest('[data-notif]');
+      const id = box.dataset.notif;
+      const a = act.dataset.notifAct;
+      if (a === 'dismiss') {
+        L.state.notifications = L.state.notifications.filter((n) => n.id !== id);
+        L.save(); L.renderNotifs(); L.updateNotifBadge();
+      } else if (a === 'snooze') {
+        const n = L.state.notifications.find((x) => x.id === id);
+        if (n) n.body = 'Ertelendi · 15 dakika sonra hatırlatılacak';
+        L.save(); L.renderNotifs();
+        L.toast('Bildirim ertelendi', 'timer');
+      } else {
+        L.toast('Bildirim açıldı', 'arrowRight');
+      }
+    });
+
+    // kanal listesi geçişi
+    const tog = $('#liveEpgToggle');
+    if (tog) tog.addEventListener('click', () => {
+      tog.dataset.mode = tog.dataset.mode === 'channels' ? 'epg' : 'channels';
+      tog.textContent = tog.dataset.mode === 'channels' ? 'EPG' : 'Kanallar';
+      L.renderEPG();
+    });
+  }
+
+  /* ---------- Boşta ekran koruyucu ---------- */
+  let idleTimer = null;
+  function resetIdle() {
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => {
+      if (L.Layers.stack.length === 0 && !L.state.audioOnly && (L.state.screensaver || 'saat') === 'saat') {
+        $('#screensaver').classList.add('open');
+      }
+    }, 180000);
+  }
+
+  /* ---------- Başlat ---------- */
+  window.addEventListener('DOMContentLoaded', () => {
+    L.paintStaticIcons();
+    bindLongPress();
+    bindExtras();
+    resetIdle();
+    ['pointerdown', 'keydown', 'wheel'].forEach((ev) => document.addEventListener(ev, resetIdle, { passive: true }));
+    $('#screensaver').addEventListener('click', () => $('#screensaver').classList.remove('open'));
+    $('#btnLiveTv').dataset.action = 'live-tv';
+    L.updateVolumeUI();
+    // bildirim örneği
+    setTimeout(() => {
+      L.notif({ title: 'Yeni güncelleme', body: 'Nova UI 3.2.1 yüklendi · 14 düzeltme', icon: 'sparkles' });
+    }, 1400);
+    setTimeout(() => {
+      L.notif({ title: 'Nova Spor', body: 'Maç önü yayını 20 dakika sonra başlıyor', icon: 'activity' });
+    }, 5200);
+  });
+})();
+</script>
+</body>
+</html>
